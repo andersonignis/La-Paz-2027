@@ -1,45 +1,71 @@
-const CACHE_NAME = 'lapaz-cache-v3';
+const CACHE_NAME = 'lapaz-cache-v4';
+const FIREBASE = 'https://www.gstatic.com/firebasejs/10.8.1/';
+
+// Arquivos guardados no aparelho já na instalação.
+// Ao criar um novo arquivo no site, inclua aqui.
+const ARQUIVOS = [
+  './',
+  './index.html',
+  './info.js',
+  './documentos.js',
+  './capa.jpg',
+  './manifest.json',
+  FIREBASE + 'firebase-app.js',
+  FIREBASE + 'firebase-database.js',
+  FIREBASE + 'firebase-auth.js'
+];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
+  // allSettled: se um arquivo falhar, os outros são guardados mesmo assim
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.allSettled(ARQUIVOS.map((arquivo) => cache.add(arquivo)))
+    )
+  );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.map((key) => {
-          if (key !== CACHE_NAME) {
-            return caches.delete(key);
-          }
-        })
-      );
-    })
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
+    )
   );
   self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
-  // Ignora chamadas do Firebase
+  const req = event.request;
+  const url = req.url;
+
+  // Ignora envios e chamadas do Firebase
   if (
-    event.request.url.includes('firebaseio.com') ||
-    event.request.url.includes('googleapis.com') ||
-    event.request.url.includes('identitytoolkit')
+    req.method !== 'GET' ||
+    url.includes('firebaseio.com') ||
+    url.includes('googleapis.com') ||
+    url.includes('identitytoolkit')
   ) {
     return;
   }
 
+  // Nos arquivos do próprio site, confere sempre se há versão nova
+  const doSite = url.startsWith(self.location.origin);
+  const rede = (doSite ? fetch(url, { cache: 'no-cache' }) : fetch(req)).then((resposta) => {
+    if (resposta && resposta.status === 200) {
+      const copia = resposta.clone();
+      caches.open(CACHE_NAME).then((cache) => cache.put(req, copia));
+    }
+    return resposta;
+  });
+
+  // Sinal fraco: depois de 4 segundos usa a cópia salva
+  const limite = new Promise((_, rejeitar) => setTimeout(rejeitar, 4000));
+
+  event.waitUntil(rede.catch(() => {}));
   event.respondWith(
-    fetch(event.request)
-      .then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200) {
-          const responseClone = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseClone);
-          });
-        }
-        return networkResponse;
-      })
-      .catch(() => caches.match(event.request))
+    Promise.race([rede, limite]).catch(() =>
+      caches.match(req, { ignoreSearch: req.mode === 'navigate' })
+        .then((salvo) => salvo || rede)
+    )
   );
 });
