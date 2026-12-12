@@ -7,7 +7,9 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #info .emojis button { background:#fff; border:1px solid #ccc; font-size:1.2rem; padding:4px 8px; }
 #info-emoji { flex:0 0 70px !important; min-width:70px !important; text-align:center; font-size:1.2rem; }
 #info-texto { width:100%; padding:8px; border:1px solid #ccc; border-radius:4px; font:inherit; resize:vertical; }
-#info details { background:#fff; border:1px solid #e2e8f0; border-left:4px solid #1abc9c; border-radius:6px; padding:12px; margin-bottom:8px; }
+#info details { background:#fff; border:1px solid #e2e8f0; border-left:4px solid #1abc9c; border-radius:6px; padding:12px; flex:1; min-width:0; }
+#info .linha { display:flex; gap:8px; align-items:flex-start; margin-bottom:8px; }
+#info .setas { display:flex; flex-direction:column; gap:3px; min-width:40px; }
 #info .conteudo { white-space:pre-line; overflow-wrap:anywhere; line-height:1.6; margin:10px 0; }
 #info .acoes { display:flex; gap:6px; }
 @media print { #info details summary { display:list-item !important; } }
@@ -60,20 +62,23 @@ function renderizar() {
     card.open = abertos.has(item.id);
     card.addEventListener('toggle', () => card.open ? abertos.add(item.id) : abertos.delete(item.id));
     const acoes = criar('div', '', 'acoes no-print');
-    const botao = (texto, acao, classe, desativado) => {
+    const setas = criar('div', '', 'setas no-print');
+    const botao = (texto, acao, classe, desativado, destino = acoes) => {
       const b = criar('button', texto, classe);
       b.type = 'button';
       b.dataset.acao = acao;
       b.dataset.id = item.id;
       b.hidden = !!desativado;
-      acoes.append(b);
+      destino.append(b);
     };
-    botao('⬆️', 'subir', 'btn-order', i === 0);
-    botao('⬇️', 'descer', 'btn-order', i === itens.length - 1);
+    botao('⬆️', 'subir', 'btn-order', i === 0, setas);
+    botao('⬇️', 'descer', 'btn-order', i === itens.length - 1, setas);
     botao('✏️ Editar', 'editar', 'btn-edit');
     botao('Excluir', 'excluir', 'btn-delete');
     card.append(criar('summary', `${item.emoji || '📌'} ${item.titulo}`), criar('div', item.texto, 'conteudo'), acoes);
-    lista.append(card);
+    const linha = criar('div', '', 'linha');
+    linha.append(setas, card);
+    lista.append(linha);
   });
 }
 
