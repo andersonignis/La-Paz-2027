@@ -13,7 +13,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 @media print { #info details summary { display:list-item !important; } }
 </style>`);
 
-document.querySelector('.container').insertAdjacentHTML('afterbegin', `
+document.getElementById('documentos').insertAdjacentHTML('beforebegin', `
 <section id="info">
   <h2>ℹ️ Informações Rápidas</h2>
   <form id="form-info" class="form-group no-print">
@@ -28,8 +28,8 @@ document.querySelector('.container').insertAdjacentHTML('afterbegin', `
 </section>
 <hr style="border:0; height:1px; background:#ddd; margin:30px 0;">`);
 
-document.querySelector('nav').insertAdjacentHTML('afterbegin', '<a href="#info">Informações</a>');
-document.getElementById('fab-menu').insertAdjacentHTML('afterbegin', '<a href="#info">ℹ️ Informações</a>');
+document.querySelector('nav a[href="#documentos"]').insertAdjacentHTML('beforebegin', '<a href="#info">Informações</a>');
+document.querySelector('#fab-menu a[href="#documentos"]').insertAdjacentHTML('beforebegin', '<a href="#info">ℹ️ Informações</a>');
 document.querySelector('#fab-menu a[href="#info"]').addEventListener('click', () =>
   document.getElementById('btn-toggle-menu').click());
 
