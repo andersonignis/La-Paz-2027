@@ -2415,7 +2415,7 @@
 
     function resetarFormDespesaPadrao() {
         const agora = new Date();
-        const dataHoje = agora.toISOString().split('T')[0];
+        const dataHoje = agora.toLocaleDateString('sv-SE');
         const horaMin = String(agora.getHours()).padStart(2, '0') + ":" + String(agora.getMinutes()).padStart(2, '0');
         
         const inputData = document.getElementById('data-despesa');
