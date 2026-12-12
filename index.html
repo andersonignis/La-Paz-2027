@@ -2100,5 +2100,15 @@
 </script>
 <script type="module" src="./info.js"></script>
 <script type="module" src="./documentos.js"></script>
+    <script>
+  [['calendario-agenda', '🗓️', 'Agenda'],
+   ['documentos', '📁', 'Documentos'],
+   ['despesas', '💸', 'Despesas'],
+   ['acertos-divisao', '🤝', 'Divisão']].forEach(([id, emoji, nome]) => {
+    document.querySelector(`nav a[href="#${id}"]`).textContent = nome;
+    document.querySelector(`#fab-menu a[href="#${id}"]`).textContent = `${emoji} ${nome}`;
+    document.querySelector(`#${id} h2`).firstChild.textContent = `${emoji} ${nome} `;
+  });
+    </script>
 </body>
 </html>
