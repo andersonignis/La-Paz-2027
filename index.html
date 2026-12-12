@@ -2100,15 +2100,23 @@
 </script>
 <script type="module" src="./info.js"></script>
 <script type="module" src="./documentos.js"></script>
-    <script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
   [['calendario-agenda', '🗓️', 'Agenda'],
+   ['roteiro', '📅', 'Roteiro'],
    ['documentos', '📁', 'Documentos'],
+   ['participantes', '👥', 'Participantes'],
+   ['orcamento', '📝', 'Orçamento'],
    ['despesas', '💸', 'Despesas'],
-   ['acertos-divisao', '🤝', 'Divisão']].forEach(([id, emoji, nome]) => {
+   ['acertos-divisao', '🤝', 'Divisão'],
+   ['mapas', '🗺️', 'Mapas'],
+   ['checklist', '✅', 'Checklist'],
+   ['info', 'ℹ️', 'Informações']].forEach(([id, emoji, nome]) => {
     document.querySelector(`nav a[href="#${id}"]`).textContent = nome;
     document.querySelector(`#fab-menu a[href="#${id}"]`).textContent = `${emoji} ${nome}`;
     document.querySelector(`#${id} h2`).firstChild.textContent = `${emoji} ${nome} `;
   });
-    </script>
+});
+</script>
 </body>
 </html>
