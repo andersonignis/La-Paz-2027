@@ -10,7 +10,6 @@ const ARQUIVOS = [
   './info.js',
   './documentos.js',
   './copiar.js',
-  './presenca.js',
   './concluir.js',
   './copia-rapida.js',
   './capa.jpg',
