@@ -175,3 +175,13 @@ h2 {
   .checklist-item strong, .checklist-item span,
   .card-acerto strong, .card-acerto div { color: #e4e9ee !important; }
 }
+@media (prefers-color-scheme: dark) {
+  /* Títulos das colunas das tabelas: texto claro sobre fundo escuro */
+  th, th *,
+  th[style*="background"], th[style*="background"] * {
+    background-color: #32445a !important;
+    color: #f2f6fa !important;
+    font-weight: 700;
+    text-shadow: none;
+  }
+}
