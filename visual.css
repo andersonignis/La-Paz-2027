@@ -1,0 +1,109 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+
+/* ===== Fonte ===== */
+body {
+  font-family: 'Nunito', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #eef3f7;
+}
+
+/* ===== Menu com rolagem horizontal ===== */
+nav {
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 10px 12px;
+}
+nav::-webkit-scrollbar { display: none; }
+nav a {
+  flex-shrink: 0;
+  white-space: nowrap;
+  margin: 4px 12px;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 1rem;
+}
+nav a:hover { background: rgba(255, 255, 255, 0.18); }
+
+/* ===== Cartões das seções ===== */
+.container {
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(20, 40, 60, 0.12);
+  padding: 22px;
+}
+section { margin-bottom: 28px; }
+
+/* ===== Títulos com barra de cor (cada seção tem a sua) ===== */
+h2 {
+  border-bottom: none;
+  border-left: 6px solid var(--cor, #2980b9);
+  padding-left: 12px;
+  margin-top: 36px;
+  border-radius: 2px;
+}
+#calendario-agenda { --cor: #3498db; }
+#roteiro           { --cor: #2980b9; }
+#info              { --cor: #1abc9c; }
+#documentos        { --cor: #8e44ad; }
+#participantes     { --cor: #34495e; }
+#orcamento         { --cor: #f39c12; }
+#despesas          { --cor: #d35400; }
+#acertos-divisao   { --cor: #27ae60; }
+#mapas             { --cor: #16a085; }
+#checklist         { --cor: #7f8c8d; }
+
+/* ===== Botões Planilha e PDF menores ===== */
+.btn-export {
+  padding: 4px 8px;
+  font-size: 0.7rem;
+  border-radius: 6px;
+  margin-left: 4px;
+}
+
+/* ===== Cartões de informações e documentos ===== */
+#info details,
+#doc-lista .cartao {
+  border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(20, 40, 60, 0.08);
+}
+#info details[open] > *:not(summary),
+#doc-lista .cartao {
+  animation: surgir 0.25s ease-out;
+}
+@keyframes surgir {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== Botão ☰ e topo mais discretos ===== */
+.btn-fab {
+  width: 42px;
+  height: 42px;
+  font-size: 1.1rem;
+  opacity: 0.85;
+}
+
+/* ===== Modo escuro automático ===== */
+@media (prefers-color-scheme: dark) {
+  body { background-color: #161d25; color: #e4e9ee; }
+  .container { background: #222d38; color: #e4e9ee; }
+  .box-agenda-card, .card-roteiro, .checklist-item, .card-acerto,
+  .tabela-responsiva, #info details, #doc-lista .cartao {
+    background: #2a3744 !important;
+    color: #e4e9ee;
+    border-color: #36485a !important;
+  }
+  .form-group, details.pendentes-container, details.concluidos-container {
+    background: #1f2a35 !important;
+    border-color: #36485a !important;
+  }
+  input, select, textarea {
+    background: #1b2530;
+    color: #e4e9ee;
+    border-color: #41566b !important;
+  }
+  th { background-color: #2f3e4e !important; color: #e4e9ee; }
+  td, th { border-color: #36485a !important; }
+}
