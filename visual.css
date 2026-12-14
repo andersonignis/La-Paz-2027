@@ -138,3 +138,26 @@ h2 {
   /* Botões de planilha e PDF */
   .btn-export { background-color: #4b6078 !important; color: #fff !important; }
 }
+@media (prefers-color-scheme: dark) {
+  /* Datas, horários e textos auxiliares */
+  small, small *, .card-roteiro small, .card-roteiro span,
+  .checklist-item small, td small { color: #aebccb !important; }
+
+  /* Títulos das caixas recolhíveis (summary) */
+  details summary, details summary * { color: #e4e9ee !important; }
+  #info details summary { color: #e4e9ee !important; }
+
+  /* Títulos das seções e subtítulos */
+  h2, h3, h2 *, h3 * { color: #e4e9ee !important; }
+  h2 { color: #8ec5f0 !important; }
+
+  /* Cabeçalho da tabela de orçamento */
+  #tabela-orcamento, #tabela-despesas, #tabela-balanco-individual { color: #e4e9ee; }
+
+  /* Textos do cartão de documentos */
+  #doc-lista .cartao, #doc-lista .cartao * { color: #e4e9ee; }
+
+  /* Linha "Central de Arquivos" que fica clara */
+  .box-drive { background: #222d38 !important; border-color: #4a7bb0 !important; }
+  .box-drive h3, .box-drive p { color: #e4e9ee !important; }
+}
