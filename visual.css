@@ -161,3 +161,17 @@ h2 {
   .box-drive { background: #222d38 !important; border-color: #4a7bb0 !important; }
   .box-drive h3, .box-drive p { color: #e4e9ee !important; }
 }
+@media (prefers-color-scheme: dark) {
+  /* Datas e horários do roteiro (têm cor fixa no código) */
+  .card-roteiro strong, .card-roteiro strong[style] {
+    color: #e4e9ee !important;
+  }
+  .card-roteiro .titulo-atividade { color: #e4e9ee !important; }
+
+  /* Texto "às 05:30" que quebra para a linha de baixo */
+  .card-roteiro small, .card-roteiro span { color: #c3ceda !important; }
+
+  /* Itens do checklist e orçamento com cor fixa */
+  .checklist-item strong, .checklist-item span,
+  .card-acerto strong, .card-acerto div { color: #e4e9ee !important; }
+}
