@@ -1262,8 +1262,9 @@
                         <strong>⏰ ${ativ.hora}${horaFimTexto}</strong> - <span>${ativ.desc}</span>
                     </div>
                     <div style="display: flex; gap: 5px; align-items: center;">
-                        <a href="${urlGcal}" target="_blank" rel="noopener noreferrer" class="btn-agenda-calendar" title="Adicionar ao Google Agenda">📅 Agenda</a>
-                        <button class="btn-agenda-edit" data-id="${ativ.id}">✏️ Editar</button>
+                        <a href="${urlGcal}" target="_blank" rel="noopener noreferrer" class="btn-agenda-calendar" title="Adicionar ao Google Agenda">📅</a>
+<button class="btn-agenda-edit" data-id="${ativ.id}" title="Editar">✏️</button>
+<button class="btn-agenda-edit" onclick="marcarFeito('${ativ.id}', ${!ativ.concluido})" title="Marcar como feito" style="background:#27ae60;">${ativ.concluido ? '✅' : '☑️'}</button>
                     </div>
                 `;
                 container.appendChild(item);
