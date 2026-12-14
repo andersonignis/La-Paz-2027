@@ -185,3 +185,15 @@ h2 {
     text-shadow: none;
   }
 }
+@media (prefers-color-scheme: dark) {
+  /* Caixa da cotação: fundo escuro */
+  .painel-cambio { background-color: #1f3a38 !important; border-left-color: #1abc9c !important; }
+  .painel-cambio strong, .painel-cambio label, .painel-cambio span { color: #7fe3c4 !important; }
+  .painel-cambio label { color: #e4e9ee !important; }
+  .painel-cambio input { background-color: #1b2530 !important; color: #f2f6fa !important; border-color: #41566b !important; }
+
+  /* Rótulos de formulário (ex.: "Quem participará...") */
+  label, .form-group > span, #label-membros-orcamento,
+  #area-financeira label { color: #d5dee7 !important; }
+  .checkbox-group label { color: #e4e9ee !important; }
+}
