@@ -88,22 +88,53 @@ h2 {
 /* ===== Modo escuro automático ===== */
 @media (prefers-color-scheme: dark) {
   body { background-color: #161d25; color: #e4e9ee; }
-  .container { background: #222d38; color: #e4e9ee; }
-  .box-agenda-card, .card-roteiro, .checklist-item, .card-acerto,
-  .tabela-responsiva, #info details, #doc-lista .cartao {
-    background: #2a3744 !important;
-    color: #e4e9ee;
-    border-color: #36485a !important;
-  }
+
+  /* Fundos de seções e cartões */
+  .container, .box-agenda-card, .card-roteiro, .checklist-item, .card-acerto,
+  .tabela-responsiva, #info details, #doc-lista .cartao, .total-box-orcamento,
   .form-group, details.pendentes-container, details.concluidos-container {
-    background: #1f2a35 !important;
+    background-color: #222d38 !important;
+    color: #e4e9ee;
     border-color: #36485a !important;
   }
+  .card-roteiro.concluido, .checklist-item.checked { background-color: #1c2630 !important; }
+
+  /* Textos que estavam com cor fixa escura */
+  h2, h3, strong, span, label, p, small, summary, td, th, div { color: #e4e9ee; }
+  small, .aviso-nuvem + *, #info .conteudo { color: #c3ceda; }
+  .aviso-nuvem { color: #5fd38a !important; }
+  #label-mes-ano { color: #e4e9ee !important; }
+  .timeline-vago { color: #b8c4cf !important; background: #26323e !important; }
+  .timeline-ocupado, .timeline-ocupado * { color: #1a3b52 !important; }
+
+  /* Células com fundo claro (valores do orçamento e despesas): texto escuro */
+  td[style*="background"], td[style*="background"] *,
+  th[style*="background"] { color: #1d2b36 !important; }
+
+  /* Calendário */
+  .cal-day { background: #2f3d4c; border-color: #41566b; color: #e4e9ee; }
+  .cal-day.empty { background: transparent; border: none; }
+  .cal-day.selected { background: #3498db !important; color: #fff !important; }
+  .cal-day-label { color: #9fb0bf; }
+
+  /* Campos e opções de divisão */
   input, select, textarea {
-    background: #1b2530;
-    color: #e4e9ee;
+    background-color: #1b2530 !important;
+    color: #e4e9ee !important;
     border-color: #41566b !important;
   }
-  th { background-color: #2f3e4e !important; color: #e4e9ee; }
+  input::placeholder, textarea::placeholder { color: #8796a5; }
+  .checkbox-group { background-color: #1b2530 !important; border-color: #41566b !important; }
+  .checkbox-group label {
+    background-color: #33445a !important;
+    color: #e4e9ee !important;
+  }
+
+  /* Tabelas */
+  th { background-color: #2f3e4e !important; color: #e4e9ee !important; }
   td, th { border-color: #36485a !important; }
+  .tabela-responsiva tbody tr:nth-child(even) td:not([style*="background"]) { background: #263340; }
+
+  /* Botões de planilha e PDF */
+  .btn-export { background-color: #4b6078 !important; color: #fff !important; }
 }
