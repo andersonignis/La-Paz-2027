@@ -369,6 +369,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebas
             document.getElementById('hora-fim-roteiro').value = item.horaFim || '';
             document.getElementById('desc-roteiro').value = item.desc;
             document.getElementById('link-roteiro').value = item.link || '';
+            document.getElementById('endereco-roteiro').value = item.endereco || '';
             document.getElementById('edit-id-roteiro').value = id;
             document.getElementById('btn-salvar-roteiro').textContent = "Atualizar Atividade";
             window.scrollTo({ top: document.getElementById('roteiro').offsetTop - 20, behavior: 'smooth' });
@@ -628,14 +629,17 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebas
                 if (linkUrl) {
                     linkHtml = `<br><a href="${linkUrl}" target="_blank" rel="noopener noreferrer" class="btn-link-roteiro">🔗 Abrir Link / Reserva</a>`;
                 }
-
+                let navHtml = '';
+                if (item.endereco) {
+                    navHtml = `<br><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.endereco)}" target="_blank" rel="noopener noreferrer" class="btn-link-roteiro">🧭 Navegar</a>`;
+                }
                 div.innerHTML = `
                     <div style="flex: 1; min-width: 200px; display: flex; align-items: flex-start; gap: 12px;">
                         <input type="checkbox" class="chk-concluir-roteiro" data-id="${item.id}" ${isConcluida ? 'checked' : ''} style="margin-top: 5px; transform: scale(1.3); cursor: pointer;" title="Marcar como concluída">
                         <div>
                             <strong style="color: #2c3e50;">📅 ${dataFormatada} &nbsp; | &nbsp; ⏰ ${item.hora}${horaFimTexto}</strong><br>
                             <span class="titulo-atividade" style="font-size: 1.1rem; display: inline-block; margin-top: 3px;">${item.desc}</span>
-                            ${linkHtml}
+                                ${linkHtml}${navHtml}
                         </div>
                     </div>
                     <div class="no-print" style="margin-top: 10px; display: flex; gap: 5px; flex-wrap: wrap;">
@@ -719,7 +723,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebas
             hora: document.getElementById('hora-roteiro').value,
             horaFim: document.getElementById('hora-fim-roteiro').value.trim(),
             desc: document.getElementById('desc-roteiro').value,
-            link: document.getElementById('link-roteiro').value.trim()
+            link: document.getElementById('link-roteiro').value.trim(),
+            endereco: document.getElementById('endereco-roteiro').value.trim()
         };
 
         if (editKey) {
