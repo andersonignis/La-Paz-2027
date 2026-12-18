@@ -203,3 +203,8 @@ h2 {
 #modal-checklist .caixa label { background: #ffffff !important; border-bottom: 1px solid #eee !important; }
 #modal-checklist .caixa .cancelar { color: #ffffff !important; }
 #modal-checklist .caixa .salvar { color: #ffffff !important; }
+/* Celular: bolinhas dos participantes sempre em uma linha só */
+@media (max-width: 600px) {
+  .dots-pessoa { flex-wrap: nowrap !important; gap: 3px !important; margin-left: 4px !important; }
+  .dots-pessoa .dot { width: 20px !important; height: 20px !important; font-size: 9px !important; line-height: 16px !important; }
+}
