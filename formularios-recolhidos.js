@@ -4,7 +4,8 @@ const $ = id => document.getElementById(id);
 const CONFIG = [
   { form: 'form-roteiro',    rotulo: 'Nova atividade',           gatilhos: '.btn-edit-roteiro, .btn-agenda-edit, .btn-preencher-slot' },
   { form: 'form-despesa',    rotulo: 'Nova despesa',             gatilhos: '.btn-edit-tabela-despesas' },
-  { form: 'form-orcamento',  rotulo: 'Novo item do orçamento',   gatilhos: '.btn-edit-tabela-orcamento' }
+  { form: 'form-orcamento',  rotulo: 'Novo item do orçamento',   gatilhos: '.btn-edit-tabela-orcamento' },
+  { form: 'form-info',       rotulo: 'Novo tópico',              gatilhos: '#info-lista button[data-acao="editar"]' }
 ];
 
 document.head.insertAdjacentHTML('beforeend', `<style>
