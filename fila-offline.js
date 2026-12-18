@@ -1,10 +1,11 @@
-// Fila offline do checklist: marca quem fez e conclui itens sem internet; envia ao voltar o sinal
+// Checklist offline: marcar quem fez, concluir, editar e excluir; envia ao voltar o sinal
 (function () {
   const BASE = 'https://www.gstatic.com/firebasejs/10.8.1/';
   const FILA = 'lapaz_fila';
   const CORES = { Anderson: '#27ae60', Vera: '#e67e22', Felipe: '#3498db', Gabriel: '#c0392b' };
   const EXTRAS = ['#8e44ad', '#16a085', '#f1c40f', '#34495e', '#e84393', '#2ecc71', '#6c5ce7', '#00b894'];
 
+  const $ = id => document.getElementById(id);
   const L = k => { try { return JSON.parse(localStorage.getItem('lapaz_' + k)) || null; } catch (e) { return null; } };
   const S = (k, v) => { try { localStorage.setItem('lapaz_' + k, JSON.stringify(v)); } catch (e) {} };
   const fila = () => { try { return JSON.parse(localStorage.getItem(FILA)) || []; } catch (e) { return []; } };
@@ -28,9 +29,19 @@
       mp[op.id] = mp[op.id] || {};
       if (op.valor) mp[op.id][op.nome] = true; else delete mp[op.id][op.nome];
       S('checklistPessoa', mp);
-    } else {
+    } else if (op.tipo === 'concluido') {
       const c = L('checklist') || {};
       if (c[op.id]) { c[op.id].concluido = op.valor; S('checklist', c); }
+    } else if (op.tipo === 'edit') {
+      const c = L('checklist') || {};
+      if (c[op.id]) { c[op.id] = { ...c[op.id], ...op.dados }; S('checklist', c); }
+    } else if (op.tipo === 'del') {
+      const c = L('checklist') || {};
+      delete c[op.id];
+      S('checklist', c);
+      const mp = L('checklistPessoa') || {};
+      delete mp[op.id];
+      S('checklistPessoa', mp);
     }
   }
 
@@ -57,13 +68,54 @@
     redesenhar();
   }
 
-  // Desenha as bolinhas e move os itens concluídos (só quando offline)
+  // Editar: preenche o formulário do checklist com o item
+  function carregarParaEditar(id) {
+    const item = (L('checklist') || {})[id];
+    if (!item) return;
+    $('desc-checklist').value = item.desc || '';
+    $('detalhe-checklist').value = item.detalhe || '';
+    $('edit-id-checklist').value = id;
+    $('btn-salvar-checklist').textContent = 'Atualizar Item';
+    $('form-checklist').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function limparFormulario() {
+    $('form-checklist').reset();
+    $('edit-id-checklist').value = '';
+    $('btn-salvar-checklist').textContent = 'Adicionar Item';
+  }
+
+  // Excluir: remove ações pendentes do item e registra a exclusão
+  function excluirOffline(id) {
+    salvarFila(fila().filter(o => o.id !== id));
+    enfileirar({ tipo: 'del', id });
+  }
+
+  function botoesDe(id) {
+    const caixa = document.createElement('span');
+    caixa.className = 'botoes-check-off';
+    caixa.style.cssText = 'display:inline-flex;gap:6px;margin-top:6px;';
+    const mk = (texto, classe, cor) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = classe;
+      b.dataset.id = id;
+      b.textContent = texto;
+      b.style.cssText = 'padding:4px 9px;border:none;border-radius:8px;color:#fff;font-weight:bold;font-size:0.8rem;background:' + cor + ';';
+      return b;
+    };
+    caixa.append(mk('✏️', 'btn-edit-check-off', '#f39c12'), mk('🗑️', 'btn-del-check-off', '#c0392b'));
+    return caixa;
+  }
+
+  // Desenha as bolinhas, os botões e move os itens concluídos (só quando offline)
   function redesenhar() {
     if (navigator.onLine) return;
     const lista = nomes();
     const mp = L('checklistPessoa') || {};
-    const pend = document.getElementById('lista-checklist');
-    const conc = document.getElementById('lista-checklist-concluidos');
+    const c = L('checklist') || {};
+    const pend = $('lista-checklist');
+    const conc = $('lista-checklist-concluidos');
     if (!pend || !conc) return;
     const todos = [...pend.querySelectorAll('.checklist-item'), ...conc.querySelectorAll('.checklist-item')];
     todos.forEach(item => {
@@ -71,14 +123,13 @@
       if (!t) return;
       const id = idPorDesc(t.textContent);
       if (!id) return;
-      const c = L('checklist') || {};
       const feitos = mp[id] || {};
       const estaConcluido = !!(c[id] && c[id].concluido);
       item.classList.toggle('checked', estaConcluido);
-      (estaConcluido ? conc : pend).append(item);
+      if (estaConcluido && item.parentElement !== conc) conc.append(item);
+      if (!estaConcluido && item.parentElement !== pend) pend.append(item);
 
-      item.querySelectorAll('.dots-pessoa').forEach(d => d.remove());
-      if (!lista.length) return;
+      item.querySelectorAll('.dots-pessoa, .botoes-check-off').forEach(d => d.remove());
       const grupo = document.createElement('span');
       grupo.className = 'dots-pessoa';
       lista.forEach((nome, i) => {
@@ -94,19 +145,49 @@
         grupo.append(b);
       });
       t.insertAdjacentElement('afterend', grupo);
+      grupo.insertAdjacentElement('afterend', botoesDe(id));
     });
   }
 
-  // Toque na bolinha só é tratado aqui quando não há internet (no online, vale o checklist normal)
+  // Toques (bolinhas e botões) só são tratados aqui quando não há internet
   window.addEventListener('click', e => {
     if (navigator.onLine) return;
-    const dot = e.target.closest && e.target.closest('.dots-pessoa .dot');
-    if (!dot) return;
+    const alvo = e.target.closest && e.target.closest('.dots-pessoa .dot, .btn-edit-check-off, .btn-del-check-off');
+    if (!alvo) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    const { id, nome } = dot.dataset;
-    const atual = !!((L('checklistPessoa') || {})[id] || {})[nome];
-    alternarMarca(id, nome, !atual);
+    if (alvo.classList.contains('dot')) {
+      const { id, nome } = alvo.dataset;
+      const atual = !!((L('checklistPessoa') || {})[id] || {})[nome];
+      alternarMarca(id, nome, !atual);
+    } else if (alvo.classList.contains('btn-edit-check-off')) {
+      carregarParaEditar(alvo.dataset.id);
+    } else if (alvo.classList.contains('btn-del-check-off')) {
+      const item = (L('checklist') || {})[alvo.dataset.id];
+      if (!item || !confirm(`Excluir "${item.desc || 'este item'}"?`)) return;
+      excluirOffline(alvo.dataset.id);
+      redesenhar();
+    }
+  }, true);
+
+  // Envio do formulário do checklist, só sem internet
+  window.addEventListener('submit', e => {
+    if (navigator.onLine || !e.target || e.target.id !== 'form-checklist') return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const editando = $('edit-id-checklist').value;
+    if (!editando) {
+      alert('Adicionar itens ao checklist sem internet ainda não está disponível. Adicione quando o sinal voltar.');
+      return;
+    }
+    const dados = {
+      desc: $('desc-checklist').value.trim(),
+      detalhe: $('detalhe-checklist').value.trim()
+    };
+    if (!dados.desc) return;
+    enfileirar({ tipo: 'edit', id: editando, dados });
+    limparFormulario();
+    redesenhar();
   }, true);
 
   // Envio: quando há internet e login, manda a fila para o servidor, em ordem
@@ -125,8 +206,13 @@
         if (op.tipo === 'marca') {
           const r = db.ref(database, `checklistPessoa/${op.id}/${op.nome}`);
           if (op.valor) await db.set(r, true); else await db.remove(r);
-        } else {
+        } else if (op.tipo === 'concluido') {
           await db.update(db.ref(database, `checklist/${op.id}`), { concluido: op.valor });
+        } else if (op.tipo === 'edit') {
+          await db.update(db.ref(database, `checklist/${op.id}`), op.dados);
+        } else if (op.tipo === 'del') {
+          await db.remove(db.ref(database, `checklist/${op.id}`));
+          await db.remove(db.ref(database, `checklistPessoa/${op.id}`));
         }
         salvarFila(fila().slice(1));
       }
