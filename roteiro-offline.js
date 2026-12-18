@@ -1,4 +1,4 @@
-// Roteiro e agenda offline: marcar como feito e adicionar atividades; envia ao voltar o sinal
+// Roteiro e agenda offline: marcar feito, adicionar, editar e excluir; envia ao voltar o sinal
 (function () {
   const BASE = 'https://www.gstatic.com/firebasejs/10.8.1/';
   const FILA = 'lapaz_fila_roteiro';
@@ -13,18 +13,70 @@
   const mapa = () => { try { return JSON.parse(localStorage.getItem(MAPA)) || {}; } catch (e) { return {}; } };
   const dataBR = iso => (iso ? iso.split('-').reverse().join('/') : '');
   const ordenar = (a, b) => new Date(`${a.data}T${a.hora}`) - new Date(`${b.data}T${b.hora}`);
+  const ehTmp = key => String(key).startsWith('tmp_');
 
+  // Mantém a fila e a cópia local coerentes
   function enfileirar(op) {
     const f = fila();
     f.push({ ...op, t: Date.now() });
     salvarFila(f);
+    aplicarLocal(op);
+  }
+
+  function aplicarLocal(op) {
     const r = L('roteiro') || {};
     if (op.tipo === 'add') {
       r[op.tempId] = { ...op.dados, concluido: false };
-    } else if (r[op.id]) {
-      r[op.id].concluido = op.valor;
+    } else if (op.tipo === 'edit') {
+      if (r[op.id]) r[op.id] = { ...r[op.id], ...op.dados };
+    } else if (op.tipo === 'del') {
+      delete r[op.id];
+    } else if (op.tipo === 'concluido') {
+      if (r[op.id]) r[op.id].concluido = op.valor;
     }
     S('roteiro', r);
+  }
+
+  // Editar: se a atividade ainda está aguardando envio, muda o envio pendente; senão, cria uma ação de edição
+  function editarOffline(key, dados) {
+    if (ehTmp(key)) {
+      const f = fila();
+      const op = f.find(o => o.tipo === 'add' && o.tempId === key);
+      if (op) { op.dados = dados; salvarFila(f); }
+      aplicarLocal({ tipo: 'edit', id: key, dados });
+    } else {
+      enfileirar({ tipo: 'edit', id: key, dados });
+    }
+  }
+
+  // Excluir: remove ações pendentes da mesma atividade e registra a exclusão, se já existir no servidor
+  function excluirOffline(key) {
+    const f = fila().filter(o => o.id !== key && o.tempId !== key);
+    salvarFila(f);
+    if (!ehTmp(key)) {
+      enfileirar({ tipo: 'del', id: key });
+    } else {
+      aplicarLocal({ tipo: 'del', id: key });
+    }
+  }
+
+  function botoesDe(a) {
+    const caixa = document.createElement('span');
+    caixa.style.cssText = 'display:inline-flex;gap:6px;margin-top:8px;flex-wrap:wrap;';
+    const mk = (texto, classe, cor) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = classe;
+      b.dataset.key = a.key;
+      b.textContent = texto;
+      b.style.cssText = 'padding:6px 10px;border:none;border-radius:8px;color:#fff;font-weight:bold;font-size:0.85rem;background:' + cor + ';';
+      return b;
+    };
+    caixa.append(
+      mk(a.concluido ? '↺ Desfazer' : '✔ Feito', 'btn-feito-off', a.concluido ? '#95a5a6' : '#27ae60'),
+      mk('✏️ Editar', 'btn-edit-off', '#f39c12'),
+      mk('🗑️', 'btn-del-off', '#c0392b'));
+    return caixa;
   }
 
   // Lista do roteiro offline (só desenha sem internet)
@@ -47,7 +99,7 @@
       cab.textContent = `📅 ${dataBR(a.data)} | ⏰ ${a.hora || ''}${a.horaFim ? ' às ' + a.horaFim : ''}`;
       const desc = document.createElement('span');
       desc.className = 'titulo-atividade';
-      desc.textContent = (a.desc || '') + (a.key.startsWith('tmp_') ? '  ⏳ aguardando envio' : '');
+      desc.textContent = (a.desc || '') + (ehTmp(a.key) ? '  ⏳ aguardando envio' : '');
       info.append(cab, document.createElement('br'), desc);
       if (a.link && /^https:\/\//i.test(a.link)) {
         const ln = document.createElement('a');
@@ -58,13 +110,7 @@
         ln.textContent = '🔗 Abrir Link / Reserva';
         info.append(document.createElement('br'), ln);
       }
-      const botao = document.createElement('button');
-      botao.type = 'button';
-      botao.className = 'btn-feito-off';
-      botao.dataset.key = a.key;
-      botao.textContent = a.concluido ? '↺ Desfazer' : '✔ Feito';
-      botao.style.cssText = 'margin-top:8px;padding:6px 12px;border:none;border-radius:8px;color:#fff;font-weight:bold;background:' + (a.concluido ? '#95a5a6' : '#27ae60') + ';';
-      info.append(document.createElement('br'), botao);
+      info.append(botoesDe(a));
       card.append(info);
       if (a.concluido) { conc.append(card); qc++; } else { pend.append(card); qp++; }
     });
@@ -111,18 +157,14 @@
     doDia.forEach(a => {
       const item = document.createElement('div');
       item.className = 'timeline-item timeline-ocupado';
+      item.style.flexWrap = 'wrap';
       const info = document.createElement('div');
       info.style.flex = '1';
       const hora = document.createElement('strong');
       hora.textContent = `⏰ ${a.hora || ''}${a.horaFim ? ' às ' + a.horaFim : ''}`;
-      info.append(hora, document.createTextNode(' - ' + (a.desc || '') + (a.key.startsWith('tmp_') ? ' ⏳' : '')));
-      const botao = document.createElement('button');
-      botao.type = 'button';
-      botao.className = 'btn-feito-off';
-      botao.dataset.key = a.key;
-      botao.textContent = a.concluido ? '↺' : '✔';
-      botao.style.cssText = 'padding:4px 9px;border:none;border-radius:6px;color:#fff;font-weight:bold;background:' + (a.concluido ? '#95a5a6' : '#27ae60') + ';';
-      item.append(info, botao);
+      info.append(hora, document.createTextNode(' - ' + (a.desc || '') + (ehTmp(a.key) ? ' ⏳' : '')));
+      info.append(botoesDe(a));
+      item.append(info);
       corpo.append(item);
     });
   }
@@ -132,16 +174,49 @@
     renderAgenda();
   }
 
-  // Toques e envio do formulário, só quando não há internet
+  // Preenche o formulário com a atividade para editar
+  function carregarParaEditar(key) {
+    const a = (L('roteiro') || {})[key];
+    if (!a) return;
+    $('data-roteiro').value = a.data || '';
+    $('hora-roteiro').value = a.hora || '';
+    $('hora-fim-roteiro').value = a.horaFim || '';
+    $('desc-roteiro').value = a.desc || '';
+    $('link-roteiro').value = a.link || '';
+    $('edit-id-roteiro').value = key;
+    $('btn-salvar-roteiro').textContent = 'Atualizar Atividade';
+    const form = $('form-roteiro');
+    form.style.display = 'flex';
+    const botaoNovo = form.previousElementSibling;
+    if (botaoNovo) { botaoNovo.textContent = '− Fechar'; botaoNovo.classList.add('aberto'); }
+    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function limparFormulario() {
+    $('form-roteiro').reset();
+    $('edit-id-roteiro').value = '';
+    $('btn-salvar-roteiro').textContent = 'Adicionar Atividade';
+  }
+
+  // Toques nos botões e envio do formulário, só quando não há internet
   window.addEventListener('click', e => {
     if (navigator.onLine) return;
-    const botao = e.target.closest && e.target.closest('.btn-feito-off');
-    if (!botao) return;
+    const alvo = e.target.closest && e.target.closest('.btn-feito-off, .btn-edit-off, .btn-del-off');
+    if (!alvo) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    const key = botao.dataset.key;
-    const atual = !!((L('roteiro') || {})[key] || {}).concluido;
-    enfileirar({ tipo: 'concluido', id: key, valor: !atual });
+    const key = alvo.dataset.key;
+    if (alvo.classList.contains('btn-feito-off')) {
+      const atual = !!((L('roteiro') || {})[key] || {}).concluido;
+      enfileirar({ tipo: 'concluido', id: key, valor: !atual });
+    } else if (alvo.classList.contains('btn-edit-off')) {
+      carregarParaEditar(key);
+      return;
+    } else if (alvo.classList.contains('btn-del-off')) {
+      const a = (L('roteiro') || {})[key];
+      if (!a || !confirm(`Excluir "${a.desc || 'esta atividade'}"?`)) return;
+      excluirOffline(key);
+    }
     redesenhar();
   }, true);
 
@@ -149,10 +224,6 @@
     if (navigator.onLine || !e.target || e.target.id !== 'form-roteiro') return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    if ($('edit-id-roteiro') && $('edit-id-roteiro').value) {
-      alert('Editar atividades sem internet ainda não está disponível. Edite quando o sinal voltar.');
-      return;
-    }
     const dados = {
       data: $('data-roteiro').value,
       hora: $('hora-roteiro').value,
@@ -161,8 +232,13 @@
       link: $('link-roteiro').value.trim()
     };
     if (!dados.data || !dados.hora || !dados.desc) return;
-    enfileirar({ tipo: 'add', tempId: 'tmp_' + Date.now(), dados });
-    $('form-roteiro').reset();
+    const editando = $('edit-id-roteiro').value;
+    if (editando) {
+      editarOffline(editando, dados);
+    } else {
+      enfileirar({ tipo: 'add', tempId: 'tmp_' + Date.now(), dados });
+    }
+    limparFormulario();
     redesenhar();
   }, true);
 
@@ -187,8 +263,11 @@
           try { localStorage.setItem(MAPA, JSON.stringify(m)); } catch (e) {}
         } else {
           const real = mapa()[op.id] || op.id;
-          if (real.startsWith('tmp_')) break; // a atividade ainda não foi enviada
-          await db.update(db.ref(database, `roteiro/${real}`), { concluido: op.valor });
+          if (ehTmp(real)) break; // a atividade ainda não foi enviada
+          const r = db.ref(database, `roteiro/${real}`);
+          if (op.tipo === 'edit') await db.update(r, op.dados);
+          else if (op.tipo === 'del') await db.remove(r);
+          else if (op.tipo === 'concluido') await db.update(r, { concluido: op.valor });
         }
         salvarFila(fila().slice(1));
       }
