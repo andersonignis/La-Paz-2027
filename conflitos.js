@@ -1,6 +1,6 @@
 // Alerta de conflito de horário ao adicionar ou editar uma atividade do roteiro
 const $ = id => document.getElementById(id);
-const DURACAO_PADRAO = 90; // minutos, quando a atividade não tem horário de término
+const DURACAO_PADRAO = 60; // minutos, quando a atividade não tem horário de término
 
 document.head.insertAdjacentHTML('beforeend', `<style>
 #conflito-modal { position:fixed; inset:0; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; z-index:10000; padding:16px; }
