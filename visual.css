@@ -197,3 +197,9 @@ h2 {
   #area-financeira label { color: #d5dee7 !important; }
   .checkbox-group label { color: #e4e9ee !important; }
 }
+/* Janela "Quem concluiu?" sempre em modo claro, para ficar legível no modo noturno */
+#modal-checklist { color-scheme: light; }
+#modal-checklist .caixa, #modal-checklist .caixa * { color: #2c3e50 !important; }
+#modal-checklist .caixa label { background: #ffffff !important; border-bottom: 1px solid #eee !important; }
+#modal-checklist .caixa .cancelar { color: #ffffff !important; }
+#modal-checklist .caixa .salvar { color: #ffffff !important; }
