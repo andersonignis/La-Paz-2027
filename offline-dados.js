@@ -1,10 +1,11 @@
-// Quando não há internet, preenche as seções que ficaram em "Carregando" usando as cópias salvas no aparelho
+// Quando não há internet, preenche as seções que ficaram vazias usando as cópias salvas no aparelho
 (function () {
   const $ = id => document.getElementById(id);
   const L = k => { try { return JSON.parse(localStorage.getItem('lapaz_' + k)) || null; } catch (e) { return null; } };
   const pendente = el => el && /Carregando/i.test(el.textContent);
   const dataBR = iso => (iso ? iso.split('-').reverse().join('/') : '');
   const nomesDe = part => Object.values(part || {}).map(p => (p.nome || '').trim()).filter(Boolean);
+  const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 
   const CORES = { Anderson: '#27ae60', Vera: '#e67e22', Felipe: '#3498db', Gabriel: '#c0392b' };
   const EXTRAS = ['#8e44ad', '#16a085', '#f1c40f', '#34495e', '#e84393', '#2ecc71', '#6c5ce7', '#00b894'];
@@ -29,6 +30,7 @@
     td.textContent = texto;
     return td;
   };
+  const ordenarPorHora = (a, b) => new Date(`${a.data}T${a.hora}`) - new Date(`${b.data}T${b.hora}`);
 
   function participantes() {
     const el = $('lista-participantes');
@@ -45,14 +47,57 @@
     });
   }
 
+  // Agenda: marca os dias com atividades e mostra a linha do tempo do dia selecionado
+  function agenda() {
+    const r = L('roteiro');
+    if (!r) return;
+    const atividades = Object.entries(r).map(([id, v]) => ({ id, ...v }));
+    const dias = new Set(atividades.map(a => a.data));
+
+    const grid = $('grid-calendario');
+    const lab = $('label-mes-ano');
+    if (grid && lab) {
+      const [nomeMes, ano] = lab.textContent.trim().split(' ');
+      const mes = MESES.indexOf(nomeMes);
+      if (mes >= 0) {
+        grid.querySelectorAll('.cal-day:not(.empty)').forEach(el => {
+          const iso = `${ano}-${String(mes + 1).padStart(2, '0')}-${String(el.textContent.trim()).padStart(2, '0')}`;
+          if (dias.has(iso)) el.classList.add('has-events');
+        });
+      }
+    }
+
+    const corpo = $('corpo-agenda-dia');
+    const titulo = $('titulo-dia-selecionado');
+    if (!corpo || !titulo) return;
+    if (!/Dia totalmente livre/.test(corpo.textContent)) return; // o site já mostra as atividades
+    const m = titulo.textContent.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+    if (!m) return;
+    const iso = `${m[3]}-${m[2]}-${m[1]}`;
+    const doDia = atividades.filter(a => a.data === iso).sort(ordenarPorHora);
+    if (!doDia.length) return;
+
+    corpo.replaceChildren();
+    doDia.forEach(a => {
+      const item = document.createElement('div');
+      item.className = 'timeline-item timeline-ocupado';
+      const info = document.createElement('div');
+      info.style.flex = '1';
+      const hora = document.createElement('strong');
+      hora.textContent = `⏰ ${a.hora || ''}${a.horaFim ? ' às ' + a.horaFim : ''}`;
+      info.append(hora, document.createTextNode(' - ' + (a.desc || '')));
+      item.append(info);
+      corpo.append(item);
+    });
+  }
+
   function roteiro() {
     const pend = $('lista-roteiro');
     if (!pendente(pend)) return;
     const r = L('roteiro');
     if (!r) return;
     const conc = $('lista-roteiro-concluidas');
-    const atividades = Object.entries(r).map(([id, v]) => ({ id, ...v }))
-      .sort((a, b) => new Date(`${a.data}T${a.hora}`) - new Date(`${b.data}T${b.hora}`));
+    const atividades = Object.entries(r).map(([id, v]) => ({ id, ...v })).sort(ordenarPorHora);
     pend.replaceChildren();
     conc.replaceChildren();
     let qp = 0, qc = 0;
@@ -102,7 +147,6 @@
       porPessoa += parte;
       const tr = document.createElement('tr');
       const td1 = document.createElement('td');
-      td1.innerHTML = '';
       const s = document.createElement('strong');
       s.textContent = d.desc || '';
       const sm = document.createElement('small');
@@ -194,11 +238,17 @@
   }
 
   function preencherTudo() {
-    [participantes, roteiro, orcamento, despesas, balanco, checklist].forEach(fn => {
+    [participantes, roteiro, agenda, orcamento, despesas, balanco, checklist].forEach(fn => {
       try { fn(); } catch (e) { console.warn('Offline:', e); }
     });
   }
 
-  // Espera o site carregar; se o Firebase ainda não tiver respondido, usa as cópias salvas
+  // Quando o usuário troca de mês ou de dia, o site redesenha a agenda: refazemos depois
+  document.addEventListener('click', e => {
+    if (e.target.closest('#grid-calendario, #btn-mes-ant, #btn-mes-prox')) {
+      setTimeout(() => { try { agenda(); } catch (err) { console.warn('Agenda:', err); } }, 60);
+    }
+  }, true);
+
   window.addEventListener('load', () => setTimeout(preencherTudo, 2000));
 })();
