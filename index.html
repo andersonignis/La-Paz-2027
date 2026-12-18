@@ -313,7 +313,7 @@
             </div>
             
             <div id="card-saldo" style="flex: 1.2; min-width: 220px; padding: 15px; background: #27ae60; color: white; border-radius: 8px; text-align: center;">
-                <span id="label-saldo" style="font-size: 0.9rem; text-transform: uppercase; font-weight: bold; opacity: 0.9;">Saldo Restante (Orçado - Gasto)</span>
+                <span id="label-saldo" style="font-size: 0.9rem; text-transform: uppercase; font-weight: bold; opacity: 0.9;">Saldo Restante</span>
                 <div style="font-size: 1.4rem; font-weight: bold; margin-top: 5px;">R$ <span id="valor-saldo">0.00</span></div>
             </div>
             
@@ -735,7 +735,7 @@
                 if (elSaldo) elSaldo.innerText = saldo.toFixed(2);
                 if (saldo >= 0) {
                     if (cardSaldo) cardSaldo.style.background = '#27ae60';
-                    if (labelSaldo) labelSaldo.innerText = 'Saldo Restante (Orçado - Gasto)';
+                    if (labelSaldo) labelSaldo.innerText = 'Saldo Restante';
                 } else {
                     if (cardSaldo) cardSaldo.style.background = '#c0392b';
                     if (labelSaldo) labelSaldo.innerText = '⚠️ Orçamento Estourado';
@@ -1557,7 +1557,7 @@
 
         if (saldo >= 0) {
             if (cardSaldo) cardSaldo.style.background = '#27ae60';
-            if (labelSaldo) labelSaldo.innerText = 'Saldo Restante (Orçado - Gasto)';
+            if (labelSaldo) labelSaldo.innerText = 'Saldo Restante';
         } else {
             if (cardSaldo) cardSaldo.style.background = '#c0392b';
             if (labelSaldo) labelSaldo.innerText = '⚠️ Orçamento Estourado';
