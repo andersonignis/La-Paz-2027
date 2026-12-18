@@ -2,7 +2,7 @@
 (function () {
   const $ = id => document.getElementById(id);
   const L = k => { try { return JSON.parse(localStorage.getItem('lapaz_' + k)) || null; } catch (e) { return null; } };
-  const pendente = el => el && /Carregando/i.test(el.textContent);
+  const pendente = el => el && /Carregando|Nenhum/i.test(el.textContent);
   const dataBR = iso => (iso ? iso.split('-').reverse().join('/') : '');
   const nomesDe = part => Object.values(part || {}).map(p => (p.nome || '').trim()).filter(Boolean);
   const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
@@ -250,5 +250,11 @@
     }
   }, true);
 
-  window.addEventListener('load', () => setTimeout(preencherTudo, 2000));
+    window.addEventListener('load', () => {
+    let vezes = 0;
+    const t = setInterval(() => {
+      preencherTudo();
+      if (++vezes >= 30) clearInterval(t);
+    }, 1000);
+  });
 })();
