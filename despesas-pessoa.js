@@ -76,8 +76,10 @@ function renderizar() {
   chips.className = 'chips';
   nomes.forEach(n => {
     const saldo = r[n].pago - r[n].gasto;
-    const chip = document.createElement('div');
-    chip.className = 'chip ' + (saldo >= -0.01 ? 'ok' : 'neg');
+        const chip = document.createElement('div');
+    chip.className = 'chip';
+    const cor = window.corPessoa ? window.corPessoa(n) : ({ Anderson: '#27ae60', Vera: '#e67e22', Felipe: '#3498db', Gabriel: '#c0392b' }[n] || '#95a5a6');
+    chip.style.borderLeftColor = cor;
     const nomeEl = document.createElement('b');
     nomeEl.textContent = `👤 ${n}`;
     chip.append(nomeEl);
