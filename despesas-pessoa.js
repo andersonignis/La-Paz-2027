@@ -82,6 +82,7 @@ function renderizar() {
     chip.style.borderLeftColor = cor;
     const nomeEl = document.createElement('b');
     nomeEl.textContent = `👤 ${n}`;
+    nomeEl.style.color = cor;
     chip.append(nomeEl);
     chip.append(`pagou R$ ${r[n].pago.toFixed(2)} · gastou R$ ${r[n].gasto.toFixed(2)}`);
     chips.append(chip);
