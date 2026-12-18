@@ -4,12 +4,9 @@ const $ = id => document.getElementById(id);
 document.head.insertAdjacentHTML('beforeend', `<style>
 /* Cartões de totais menores */
 #despesas > div[style*="display: flex"] > div { padding: 8px 6px !important; min-width: 0 !important; }
-#despesas > div[style*="display: flex"] > div span { font-size: 0.66rem !important; }
+#despesas > div[style*="display: flex"] > div > span { font-size: 0.66rem !important; }
 #despesas > div[style*="display: flex"] > div > div { font-size: 1.05rem !important; margin-top: 3px !important; }
-
-/* Rótulo do saldo sem o texto entre parênteses */
-#label-saldo { font-size: 0 !important; }
-#label-saldo::after { content: 'Saldo restante'; font-size: 0.66rem; text-transform: uppercase; font-weight: bold; }
+#despesas > div[style*="display: flex"] > div > div span { font-size: inherit !important; }
 
 /* Resumo por pessoa */
 #pessoas-despesas { margin: 10px 0 20px; }
