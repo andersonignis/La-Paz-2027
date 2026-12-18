@@ -208,3 +208,8 @@ h2 {
   .dots-pessoa { flex-wrap: nowrap !important; gap: 3px !important; margin-left: 4px !important; }
   .dots-pessoa .dot { width: 20px !important; height: 20px !important; font-size: 9px !important; line-height: 16px !important; }
 }
+/* Mapa: mais alto, para os títulos não ficarem presos na borda */
+#mapas iframe { height: 620px !important; }
+@media (max-width: 600px) {
+  #mapas iframe { height: 78vh !important; min-height: 520px; }
+}
