@@ -49,7 +49,7 @@
       location.reload();
     }
   });
-  acoes.append(atualizar);
+  acoes.prepend(atualizar);
 
   // Símbolo da seção atual (usa o mesmo ícone do menu)
   function emojiDe(id) {
