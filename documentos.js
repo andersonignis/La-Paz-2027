@@ -1,6 +1,6 @@
 // Cartões de documentos: ingressos, boletos, passagens e reservas
 const CACHE = 'lapaz_documentos';
-const TIPOS = { ingresso: '🎟️ Ingresso', boleto: '🧾 Boleto', passagem: '🚌 Passagem', hospedagem: '🏨 Hospedagem', outro: '📄 Outro' };
+const TIPOS = { documento: '🪪 Documento', ingresso: '🎟️ Ingresso', boleto: '🧾 Boleto', passagem: '🚌 Passagem', hospedagem: '🏨 Hospedagem', outro: '📄 Outro' };
 
 document.head.insertAdjacentHTML('beforeend', `<style>
 #doc-lista .linha { display:flex; gap:8px; align-items:flex-start; margin-bottom:8px; }
