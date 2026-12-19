@@ -12,7 +12,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebas
 
     const EMAILS_AUTORIZADOS = [
         "anderson.ignis@hotmail.com",
-        "veronicadossantospaiva@gmail.com"
+        "veronicadossantospaiva@gmail.com",
+        "nobrefl.machado@gmail.com"
     ];
 
     const firebaseConfig = {
