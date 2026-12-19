@@ -214,3 +214,12 @@ h2 {
   #mapas iframe { height: 78vh !important; min-height: 520px; }
 }
 #form-doc { display: none !important; }
+@media (prefers-color-scheme: dark) {
+  #upload-doc { background: #2a3744 !important; border-color: #36485a !important; color: #e4e9ee; }
+  #upload-doc strong { color: #e4e9ee; }
+  #upload-doc select, #upload-doc input {
+    background: #1b2530 !important; color: #f2f6fa !important; border-color: #41566b !important;
+  }
+  #upload-doc input::placeholder { color: #8796a5; }
+  #upload-doc .status { color: #aebccb; }
+}
