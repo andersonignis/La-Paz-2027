@@ -344,3 +344,22 @@ details.pendentes-container, details.concluidos-container {
     padding: 10px 12px !important;
   }
 }
+/* Celular: cards de resumo empilhados e números menores */
+@media (max-width: 600px) {
+  #despesas > div[style*="display: flex"] { flex-direction: column !important; gap: 10px !important; }
+  #despesas > div[style*="display: flex"] > div { width: 100% !important; min-width: 0 !important; flex: none !important; }
+  body #despesas > div[style*="display: flex"] > div > div { font-size: 1.3rem !important; white-space: nowrap; }
+}
+
+/* Celular: botões da agenda com tamanho fixo, só com o ícone */
+@media (max-width: 600px) {
+  .timeline-item button, .timeline-item a,
+  .btn-add-gcal, .btn-agenda-calendar, .btn-agenda-edit,
+  .btn-feito-off, .btn-edit-off, .btn-del-off,
+  .botoes-check-off button, button[onclick*="marcarFeito"] {
+    width: 32px !important; height: 32px !important;
+    min-width: 32px !important; max-width: 32px !important;
+    flex: 0 0 32px !important; padding: 0 !important; font-size: 0 !important;
+  }
+  .btn-feito-off::after { content: '☑️'; font-size: 0.9rem; }
+}
