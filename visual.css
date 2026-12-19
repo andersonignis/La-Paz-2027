@@ -249,3 +249,7 @@ h2 {
     background: #33445a !important; border-color: #41566b !important; color: #e4e9ee !important;
   }
 }
+/* Padrão de ícones em todo o site */
+.btn-add-gcal, .btn-agenda-calendar,
+.btn-edit, .btn-agenda-edit, .btn-edit-checklist, .btn-edit-roteiro,
+.btn-edit-tabela-orcamento, .btn-edit-tabela-despesas,
