@@ -3,7 +3,7 @@
   const CLIENT_ID = '788839954070-0i78adb0m3dh3fn8iqt8rtnd52lu0p8g.apps.googleusercontent.com';
   const SCOPE = 'https://www.googleapis.com/auth/drive.file';
   const EMAILS = ['anderson.ignis@hotmail.com', 'veronicadossantospaiva@gmail.com', 'nobrefl.machado@gmail.com'];
-  const TIPOS = { ingresso: '🎟️ Ingresso', boleto: '🧾 Boleto', passagem: '🚌 Passagem', hospedagem: '🏨 Hospedagem', outro: '📄 Outro' };
+  const TIPOS = { documento: '🪪 Documento', ingresso: '🎟️ Ingresso', boleto: '🧾 Boleto', passagem: '🚌 Passagem', hospedagem: '🏨 Hospedagem', outro: '📄 Outro' };
   const LIMITE_MB = 5;
   const $ = id => document.getElementById(id);
 
