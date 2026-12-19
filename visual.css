@@ -223,3 +223,29 @@ h2 {
   #upload-doc input::placeholder { color: #8796a5; }
   #upload-doc .status { color: #aebccb; }
 }
+/* Orçamento: botões de editar e excluir discretos, só com ícone */
+#tabela-orcamento .btn-edit-tabela-orcamento,
+#tabela-orcamento .btn-delete-tabela-orcamento {
+  font-size: 0 !important;
+  width: 34px !important;
+  height: 34px !important;
+  padding: 0 !important;
+  margin: 2px 4px 2px 0 !important;
+  border-radius: 8px !important;
+  background: #eef2f6 !important;
+  color: #4a5568 !important;
+  border: 1px solid #d5dde5 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+#tabela-orcamento .btn-edit-tabela-orcamento::after { content: '✏️'; font-size: 0.95rem; }
+#tabela-orcamento .btn-delete-tabela-orcamento::after { content: '🗑️'; font-size: 0.95rem; }
+#tabela-orcamento .btn-edit-tabela-orcamento:hover,
+#tabela-orcamento .btn-delete-tabela-orcamento:hover { filter: brightness(0.95); }
+@media (prefers-color-scheme: dark) {
+  #tabela-orcamento .btn-edit-tabela-orcamento,
+  #tabela-orcamento .btn-delete-tabela-orcamento {
+    background: #33445a !important; border-color: #41566b !important; color: #e4e9ee !important;
+  }
+}
