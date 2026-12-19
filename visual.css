@@ -398,3 +398,25 @@ details.pendentes-container, details.concluidos-container {
     width: max-content !important;
   }
 }
+/* Celular: botões da agenda em uma linha, embaixo do texto de cada atividade */
+@media (max-width: 600px) {
+  .timeline-item { flex-direction: column !important; align-items: stretch !important; }
+  .timeline-item > div:first-child { flex: none !important; width: 100% !important; }
+  .timeline-item > div:last-child {
+    flex: none !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    align-self: flex-start !important;
+    gap: 6px !important;
+    margin-top: 6px !important;
+  }
+  /* Versão offline: os botões ficam dentro do texto, então também ficam em linha */
+  .timeline-item > div > span[style*="inline-flex"] {
+    display: flex !important;
+    flex-direction: row !important;
+    width: auto !important;
+    align-items: center !important;
+    gap: 6px !important;
+    margin-top: 6px !important;
+  }
+}
