@@ -311,3 +311,36 @@ body #despesas > div[style*="display: flex"] > div > div {
   body #despesas > div[style*="display: flex"] > div > span { color: #aebccb !important; }
   body #despesas > div[style*="display: flex"] > div > div { color: #f2f6fa !important; }
 }
+/* Números alinhados e fáceis de comparar */
+#tabela-orcamento td, #tabela-despesas td, #tabela-balanco-individual td,
+#lista-acertos-contas .card-acerto { font-variant-numeric: tabular-nums; }
+#tabela-orcamento td:nth-child(2), #tabela-orcamento td:nth-child(3), #tabela-orcamento td:nth-child(4),
+#tabela-orcamento th:nth-child(2), #tabela-orcamento th:nth-child(3), #tabela-orcamento th:nth-child(4),
+#tabela-despesas td:nth-child(2), #tabela-despesas td:nth-child(3),
+#tabela-despesas th:nth-child(2), #tabela-despesas th:nth-child(3),
+#tabela-balanco-individual td:nth-child(2), #tabela-balanco-individual td:nth-child(3),
+#tabela-balanco-individual td:nth-child(4), #tabela-balanco-individual td:nth-child(5),
+#tabela-balanco-individual th:nth-child(2), #tabela-balanco-individual th:nth-child(3),
+#tabela-balanco-individual th:nth-child(4), #tabela-balanco-individual th:nth-child(5) {
+  text-align: right !important;
+}
+
+/* Abas recolhíveis: mais respiro no computador e no tablet */
+.card-roteiro, .checklist-item {
+  padding: 16px 18px !important;
+  margin: 12px 0 !important;
+}
+details.pendentes-container, details.concluidos-container {
+  padding: 16px 18px !important;
+}
+
+/* Celular: menos espaço para não ocupar a tela à toa */
+@media (max-width: 600px) {
+  .card-roteiro, .checklist-item {
+    padding: 10px 12px !important;
+    margin: 8px 0 !important;
+  }
+  details.pendentes-container, details.concluidos-container {
+    padding: 10px 12px !important;
+  }
+}
