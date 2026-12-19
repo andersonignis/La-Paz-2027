@@ -213,3 +213,4 @@ h2 {
 @media (max-width: 600px) {
   #mapas iframe { height: 78vh !important; min-height: 520px; }
 }
+#form-doc { display: none !important; }
