@@ -363,3 +363,38 @@ details.pendentes-container, details.concluidos-container {
   }
   .btn-feito-off::after { content: '☑️'; font-size: 0.9rem; }
 }
+/* Celular: ícones da agenda menores */
+@media (max-width: 600px) {
+  .timeline-item button, .timeline-item a,
+  .btn-add-gcal, .btn-agenda-calendar, .btn-agenda-edit,
+  .btn-feito-off, .btn-edit-off, .btn-del-off,
+  .botoes-check-off button, button[onclick*="marcarFeito"] {
+    width: 26px !important; height: 26px !important;
+    min-width: 26px !important; max-width: 26px !important;
+    flex: 0 0 26px !important; border-radius: 6px !important;
+  }
+  .timeline-item button::after, .timeline-item a::after,
+  .btn-add-gcal::after, .btn-agenda-calendar::after, .btn-agenda-edit::after,
+  button[onclick*="marcarFeito"]::after { font-size: 0.75rem !important; }
+  .timeline-item > div:last-child { gap: 4px !important; }
+}
+/* Celular: botões da agenda empilhados à direita, dando mais espaço ao texto */
+@media (max-width: 600px) {
+  .timeline-item { align-items: flex-start !important; }
+  .timeline-item > div:first-child { flex: 1 1 auto !important; min-width: 0 !important; }
+  .timeline-item > div:last-child {
+    flex: 0 0 auto !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 4px !important;
+  }
+  /* Versão offline: os botões ficam dentro do texto, então também empilham */
+  .timeline-item > div > span[style*="inline-flex"] {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 4px !important;
+    margin-top: 6px !important;
+    width: max-content !important;
+  }
+}
