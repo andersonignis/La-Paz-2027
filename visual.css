@@ -253,3 +253,34 @@ h2 {
 .btn-add-gcal, .btn-agenda-calendar,
 .btn-edit, .btn-agenda-edit, .btn-edit-checklist, .btn-edit-roteiro,
 .btn-edit-tabela-orcamento, .btn-edit-tabela-despesas,
+.btn-delete, .btn-delete-checklist, .btn-delete-roteiro,
+.btn-delete-tabela-orcamento, .btn-delete-tabela-despesas,
+button[onclick*="marcarFeito"] {
+  font-size: 0 !important;
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  padding: 0 !important;
+  margin: 2px 4px 2px 0 !important;
+  border-radius: 8px !important;
+  background: #eef2f6 !important;
+  color: #4a5568 !important;
+  border: 1px solid #d5dde5 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-decoration: none !important;
+}
+.btn-add-gcal::after, .btn-agenda-calendar::after { content: '📅'; font-size: 0.95rem; }
+.btn-edit::after, .btn-agenda-edit::after, .btn-edit-checklist::after,
+.btn-edit-roteiro::after, .btn-edit-tabela-orcamento::after, .btn-edit-tabela-despesas::after { content: '✏️'; font-size: 0.95rem; }
+.btn-delete::after, .btn-delete-checklist::after, .btn-delete-roteiro::after,
+.btn-delete-tabela-orcamento::after, .btn-delete-tabela-despesas::after { content: '🗑️'; font-size: 0.95rem; }
+button[onclick*="marcarFeito"]::after { content: '☑️'; font-size: 0.95rem; }
+@media (prefers-color-scheme: dark) {
+  .btn-add-gcal, .btn-agenda-calendar, .btn-edit, .btn-agenda-edit, .btn-edit-checklist, .btn-edit-roteiro,
+  .btn-edit-tabela-orcamento, .btn-edit-tabela-despesas, .btn-delete, .btn-delete-checklist, .btn-delete-roteiro,
+  .btn-delete-tabela-orcamento, .btn-delete-tabela-despesas, button[onclick*="marcarFeito"] {
+    background: #33445a !important; border-color: #41566b !important; color: #e4e9ee !important;
+  }
+}
