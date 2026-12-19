@@ -284,3 +284,30 @@ button[onclick*="marcarFeito"]::after { content: '☑️'; font-size: 0.95rem; }
     background: #33445a !important; border-color: #41566b !important; color: #e4e9ee !important;
   }
 }
+/* Cards de resumo em Despesas: fundo claro, faixa colorida e número em destaque */
+body #despesas > div[style*="display: flex"] > div {
+  background: #ffffff !important;
+  color: #2c3e50 !important;
+  border: 1px solid #e2e8f0 !important;
+  border-left: 5px solid #95a5a6 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 2px 8px rgba(20, 40, 60, 0.08) !important;
+  padding: 12px 14px !important;
+}
+body #despesas > div[style*="display: flex"] > div:nth-child(1) { border-left-color: #d35400 !important; }
+body #despesas > div[style*="display: flex"] > div:nth-child(2) { border-left-color: #27ae60 !important; }
+body #despesas > div[style*="display: flex"] > div:nth-child(3) { border-left-color: #2c3e50 !important; }
+body #despesas > div[style*="display: flex"] > #card-saldo[style*="c0392b"] { border-left-color: #c0392b !important; }
+body #despesas > div[style*="display: flex"] > div > span {
+  color: #7f8c8d !important; font-size: 0.72rem !important; opacity: 1 !important; letter-spacing: 0.3px;
+}
+body #despesas > div[style*="display: flex"] > div > div {
+  color: #2c3e50 !important; font-size: 1.6rem !important; font-weight: 800 !important; margin-top: 6px !important;
+}
+@media (prefers-color-scheme: dark) {
+  body #despesas > div[style*="display: flex"] > div {
+    background: #2a3744 !important; color: #e4e9ee !important; border-color: #36485a !important;
+  }
+  body #despesas > div[style*="display: flex"] > div > span { color: #aebccb !important; }
+  body #despesas > div[style*="display: flex"] > div > div { color: #f2f6fa !important; }
+}
