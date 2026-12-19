@@ -627,11 +627,11 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebas
                 
                 let linkHtml = '';
                 if (linkUrl) {
-                    linkHtml = `<br><a href="${linkUrl}" target="_blank" rel="noopener noreferrer" class="btn-link-roteiro">🔗 Abrir Link / Reserva</a>`;
+                    linkHtml = `<br><a href="${linkUrl}" target="_blank" rel="noopener noreferrer" class="btn-link-roteiro">🔗 Link/Reserva</a>`;
                 }
                 let navHtml = '';
                 if (item.endereco) {
-                    navHtml = `<br><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.endereco)}" target="_blank" rel="noopener noreferrer" class="btn-link-roteiro">🧭 Navegar</a>`;
+                    navHtml = `&nbsp;<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.endereco)}" target="_blank" rel="noopener noreferrer" class="btn-link-roteiro">🧭</a>`;
                 }
                 div.innerHTML = `
                     <div style="flex: 1; min-width: 200px; display: flex; align-items: flex-start; gap: 12px;">
