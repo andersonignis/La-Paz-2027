@@ -5,9 +5,9 @@
     'orcamento', 'despesas', 'acertos-divisao', 'mapas', 'checklist'];
 
   document.head.insertAdjacentHTML('beforeend', `<style>
-.fab-container { left: 22px !important; right: auto !important; align-items: flex-start !important; bottom: 22px !important; }
-.fab-actions { flex-direction: column !important; align-items: flex-start !important; gap: 10px !important; }
-.fab-menu { align-self: flex-start !important; }
+.fab-container { right: 22px !important; left: auto !important; align-items: flex-end !important; bottom: 22px !important; }
+.fab-actions { flex-direction: column !important; align-items: flex-end !important; gap: 10px !important; }
+.fab-menu { align-self: flex-end !important; }
 .fab-menu a.atual { background: #d6eaf8 !important; color: #1f6391 !important; font-weight: bold; }
 .fab-wrap { position: relative; display: inline-flex; }
 #fab-badge {
