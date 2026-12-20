@@ -6,7 +6,7 @@
   const TEMPO_OCULTAR = 2500; // ms parados até recolher
 
   document.head.insertAdjacentHTML('beforeend', `<style>
-.fab-container { right: 22px !important; left: auto !important; align-items: flex-end !important; bottom: 22px !important;
+.fab-container { right: 22px !important; left: auto !important; flex-direction: row !important; align-items: flex-end !important; bottom: 22px !important;
   transition: transform .3s ease, opacity .3s ease; }
 .fab-container.recolhido { transform: translateX(140%); opacity: 0; pointer-events: none; }
 .fab-actions { flex-direction: column !important; align-items: flex-end !important; gap: 10px !important; }
