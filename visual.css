@@ -548,7 +548,26 @@ nav a[href="#despesas"] { border-bottom-color: var(--c-desp); }
 nav a[href="#acertos-divisao"] { border-bottom-color: var(--c-div); }
 nav a[href="#mapas"] { border-bottom-color: var(--c-mapas); }
 nav a[href="#checklist"] { border-bottom-color: var(--c-check); }
-
+/* Menu flutuante: círculo colorido antes de cada item, na cor da seção */
+.fab-menu a { border-left: none !important; position: relative; }
+.fab-menu a::before {
+  content: ''; flex: 0 0 12px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--cor-item, #95a5a6); margin-right: 2px;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .7);
+}
+.fab-menu a[href="#calendario-agenda"] { --cor-item: var(--c-agenda); }
+.fab-menu a[href="#roteiro"] { --cor-item: var(--c-roteiro); }
+.fab-menu a[href="#info"] { --cor-item: var(--c-info); }
+.fab-menu a[href="#documentos"] { --cor-item: var(--c-docs); }
+.fab-menu a[href="#participantes"] { --cor-item: var(--c-part); }
+.fab-menu a[href="#orcamento"] { --cor-item: var(--c-orc); }
+.fab-menu a[href="#despesas"] { --cor-item: var(--c-desp); }
+.fab-menu a[href="#acertos-divisao"] { --cor-item: var(--c-div); }
+.fab-menu a[href="#mapas"] { --cor-item: var(--c-mapas); }
+.fab-menu a[href="#checklist"] { --cor-item: var(--c-check); }
+@media (prefers-color-scheme: dark) {
+  .fab-menu a::before { box-shadow: 0 0 0 2px rgba(0, 0, 0, .35); }
+}
 /* No modo escuro, as cores escuras ficam mais claras para continuarem visíveis */
 @media (prefers-color-scheme: dark) {
   :root { --c-part: #7f9bb5; --c-check: #aab7c4; }
