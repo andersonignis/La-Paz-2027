@@ -1,4 +1,4 @@
-// Seção Câmbio: cotação atual, registros individuais de troca/gasto/cartão e saldo por pessoa
+// Seção Câmbio: cotação atual, troca e gasto em dinheiro por pessoa, e saldo em Bs e US$
 (function () {
   const $ = id => document.getElementById(id);
   const L = k => { try { return JSON.parse(localStorage.getItem('lapaz_' + k)) || null; } catch (e) { return null; } };
@@ -12,10 +12,10 @@
 #cambio .campos { display:flex; flex-wrap:wrap; gap:8px; }
 #cambio select, #cambio input { padding:8px; border:1px solid #ccc; border-radius:6px; font:inherit; flex:1; min-width:130px; background:#fff; color:#2c3e50; }
 #cambio button.add { padding:9px 14px; border:none; border-radius:8px; background:#00897b; color:#fff; font-weight:bold; }
-#cambio .pessoas { display:grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap:10px; margin-top:6px; }
+#cambio .pessoas { display:grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap:10px; margin-top:12px; }
 #cambio .pessoa { border-left:5px solid var(--c, #95a5a6); background:#f8f9fa; border-radius:10px; padding:10px 12px; }
 #cambio .pessoa .nome { font-weight:800; color:#2c3e50; }
-#cambio .pessoa .saldo { font-size:1.05rem; font-weight:800; margin-top:4px; font-variant-numeric: tabular-nums; }
+#cambio .pessoa .saldo { font-size:1.05rem; font-weight:800; margin-top:4px; font-variant-numeric: tabular-nums; color:#2c3e50; }
 #cambio .pessoa .info { font-size:0.82rem; color:#7f8c8d; margin-top:4px; line-height:1.4; }
 #cambio .neg { color:#c0392b !important; }
 #cambio .lista { margin-top:10px; }
@@ -27,12 +27,12 @@
   #cambio .card-cambio { background:#2a3744; border-color:#36485a; }
   #cambio select, #cambio input { background:#1b2530; color:#e4e9ee; border-color:#41566b; }
   #cambio .pessoa { background:#33445a; }
-  #cambio .pessoa .nome, #cambio .reg { color:#e4e9ee; }
+  #cambio .pessoa .nome, #cambio .pessoa .saldo, #cambio .reg { color:#e4e9ee; }
   #cambio .reg { border-color:#41566b; }
 }
 </style>`);
 
-  // 1) Reúne a cotação já existente, o menu e o título dentro da seção Câmbio
+  // 1) Reúne a cotação existente, o título e o menu dentro da seção Câmbio
   const painel = $('area-financeira');
   const orcamento = $('orcamento');
   if (!painel || !orcamento) return;
@@ -58,7 +58,7 @@
   const menuPart = document.querySelector('#fab-menu a[href="#participantes"]');
   if (menuPart) menuPart.after(linkMenu);
 
-  // 2) Formulário do registro individual
+  // 2) Formulário do registro individual (troca ou gasto em dinheiro)
   const card = document.createElement('div');
   card.className = 'card-cambio';
   card.innerHTML = `
@@ -67,16 +67,15 @@
       <select id="cb-tipo" aria-label="Tipo">
         <option value="troca">🔁 Troca (R$ → moeda)</option>
         <option value="gasto">💵 Gasto em dinheiro</option>
-        <option value="cartao">💳 Compra no cartão (R$)</option>
       </select>
       <select id="cb-moeda" aria-label="Moeda">
         <option value="Bs">Bs</option>
         <option value="US$">US$</option>
       </select>
       <input type="date" id="cb-data" aria-label="Data">
-      <input type="number" id="cb-qtd" step="0.01" min="0" placeholder="Quantidade na moeda">
+      <input type="number" id="cb-qtd" step="0.01" min="0" placeholder="Quantidade recebida">
       <input type="number" id="cb-reais" step="0.01" min="0" placeholder="Valor em R$ pago">
-      <input type="text" id="cb-obs" placeholder="Observação (ex: taxa, presente)">
+      <input type="text" id="cb-obs" placeholder="Observação (opcional)">
       <button type="button" class="add" id="cb-add">Registrar</button>
     </div>
     <div class="vazio" id="cb-aviso" style="font-size:0.82rem;margin-top:8px;"></div>`;
@@ -118,19 +117,14 @@
 
   // 3) Ajusta os campos conforme o tipo escolhido
   function ajustarCampos() {
-    const tipo = $('cb-tipo').value;
-    const reais = $('cb-reais');
-    const qtd = $('cb-qtd');
-    reais.style.display = tipo === 'gasto' ? 'none' : '';
-    qtd.placeholder = tipo === 'troca' ? 'Quantidade recebida' : tipo === 'gasto' ? 'Quantidade gasta' : 'Não se aplica';
-    qtd.disabled = tipo === 'cartao';
-    $('cb-moeda').disabled = tipo === 'cartao';
-    reais.placeholder = tipo === 'cartao' ? 'Valor pago no cartão (R$)' : 'Valor em R$ pago';
+    const troca = $('cb-tipo').value === 'troca';
+    $('cb-reais').style.display = troca ? '' : 'none';
+    $('cb-qtd').placeholder = troca ? 'Quantidade recebida' : 'Quantidade gasta';
   }
   $('cb-tipo').addEventListener('change', ajustarCampos);
   ajustarCampos();
 
-  // Cotação implícita de uma troca (R$ por unidade da moeda)
+  // Cotação de uma troca (R$ por unidade da moeda)
   function cotacaoDe(r) {
     return r.tipo === 'troca' && r.qtd > 0 ? r.reais / r.qtd : null;
   }
@@ -138,19 +132,19 @@
   // 4) Saldo por pessoa: o que recebeu em troca menos o que gastou em dinheiro
   function calcularSaldos(regs) {
     const saldos = {};
-    nomes().forEach(n => { saldos[n] = { Bs: 0, 'US$': 0, reaisTroca: 0, trocaBs: 0, trocaUsd: 0, cartao: 0, Bs_t: 0, US_t: 0 }; });
+    nomes().forEach(n => {
+      saldos[n] = { Bs: 0, 'US$': 0, reaisTroca: 0, trocaBs: 0, trocaUsd: 0, Bs_reais: 0, US_reais: 0 };
+    });
     regs.forEach(r => {
       const s = saldos[r.pessoa];
       if (!s) return;
       if (r.tipo === 'troca') {
         s[r.moeda] += r.qtd;
         s.reaisTroca += r.reais;
-        if (r.moeda === 'Bs') { s.trocaBs += r.qtd; s.Bs_t += r.reais; }
-        else { s.trocaUsd += r.qtd; s.US_t += r.reais; }
+        if (r.moeda === 'Bs') { s.trocaBs += r.qtd; s.Bs_reais += r.reais; }
+        else { s.trocaUsd += r.qtd; s.US_reais += r.reais; }
       } else if (r.tipo === 'gasto') {
         s[r.moeda] -= r.qtd;
-      } else if (r.tipo === 'cartao') {
-        s.cartao += r.reais;
       }
     });
     return saldos;
@@ -182,9 +176,8 @@
       info.className = 'info';
       const linhas = [];
       if (s.reaisTroca) linhas.push(`Trocou ${fmtR.format(s.reaisTroca)}`);
-      if (s.trocaBs > 0) linhas.push(`Bs: cotação média ${fmtN.format(s.Bs_t / s.trocaBs)}`);
-      if (s.trocaUsd > 0) linhas.push(`US$: cotação média ${fmtN.format(s.US_t / s.trocaUsd)}`);
-      if (s.cartao) linhas.push(`No cartão: ${fmtR.format(s.cartao)}`);
+      if (s.trocaBs > 0) linhas.push(`Bs: cotação média ${fmtN.format(s.Bs_reais / s.trocaBs)}`);
+      if (s.trocaUsd > 0) linhas.push(`US$: cotação média ${fmtN.format(s.US_reais / s.trocaUsd)}`);
       info.textContent = linhas.join(' · ') || 'Nenhum câmbio registrado.';
 
       bloco.append(nome, bs, usd, info);
@@ -205,11 +198,12 @@
       const linha = document.createElement('div');
       linha.className = 'reg';
       const txt = document.createElement('div');
-      const titulo = r.tipo === 'troca' ? `🔁 ${r.pessoa}: ${fmtR.format(r.reais)} → ${fmtN.format(r.qtd)} ${r.moeda}`
-        : r.tipo === 'gasto' ? `💵 ${r.pessoa}: gastou ${fmtN.format(r.qtd)} ${r.moeda}`
-        : `💳 ${r.pessoa}: ${fmtR.format(r.reais)} no cartão`;
+      const titulo = r.tipo === 'troca'
+        ? `🔁 ${r.pessoa}: ${fmtR.format(r.reais)} → ${fmtN.format(r.qtd)} ${r.moeda}`
+        : `💵 ${r.pessoa}: gastou ${fmtN.format(r.qtd)} ${r.moeda}`;
       const cot = cotacaoDe(r);
-      const det = [r.data.split('-').reverse().join('/'), cot ? `cotação ${fmtN.format(cot)}` : '', r.obs || ''].filter(Boolean).join(' · ');
+      const det = [r.data.split('-').reverse().join('/'), cot ? `cotação ${fmtN.format(cot)}` : '', r.obs || '']
+        .filter(Boolean).join(' · ');
       txt.textContent = titulo;
       const d = document.createElement('div');
       d.className = 'det';
@@ -254,9 +248,8 @@
 
     if (!pessoa) return aviso.textContent = 'Escolha a pessoa.';
     if (!data) return aviso.textContent = 'Informe a data.';
-    if (tipo !== 'cartao' && !(qtd > 0)) return aviso.textContent = 'Informe a quantidade na moeda.';
+    if (!(qtd > 0)) return aviso.textContent = tipo === 'troca' ? 'Informe a quantidade recebida.' : 'Informe a quantidade gasta.';
     if (tipo === 'troca' && !(reais > 0)) return aviso.textContent = 'Informe o valor em R$ pago na troca.';
-    if (tipo === 'cartao' && !(reais > 0)) return aviso.textContent = 'Informe o valor pago no cartão.';
     if (!navigator.onLine) return aviso.textContent = 'Sem internet: o registro precisa de conexão.';
     if (!db) return aviso.textContent = 'Aguarde a conexão com o banco de dados.';
     if (!auth || !auth.currentUser) return aviso.textContent = '⚠️ Entre com uma conta autorizada para registrar.';
@@ -264,9 +257,9 @@
     const registro = {
       pessoa, tipo, data,
       hora: new Date().toTimeString().slice(0, 5),
-      moeda: tipo === 'cartao' ? 'R$' : moeda,
-      qtd: tipo === 'cartao' ? 0 : qtd,
-      reais: tipo === 'gasto' ? 0 : reais,
+      moeda,
+      qtd,
+      reais: tipo === 'troca' ? reais : 0,
       obs,
       criadoPor: auth.currentUser.email || ''
     };
@@ -280,7 +273,7 @@
       .catch(e => aviso.textContent = 'Não foi possível registrar: ' + e.message);
   });
 
-  // Banco: registros e a cotação ficam guardados no aparelho
+  // Banco: registros ficam guardados no aparelho para uso sem internet
   async function iniciar() {
     try {
       const [app, bd, au] = await Promise.all(['firebase-app.js', 'firebase-database.js', 'firebase-auth.js'].map(f => import(BASE + f)));
@@ -295,9 +288,6 @@
       });
     } catch (e) {
       // Sem conexão: mostra o que foi guardado
-      const v = L('cambios') || {};
-      registros = Object.keys(v).map(id => ({ id, ...v[id] }));
-      atualizar();
     }
   }
 
