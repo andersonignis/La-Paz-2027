@@ -572,3 +572,18 @@ nav a[href="#checklist"] { border-bottom-color: var(--c-check); }
 @media (prefers-color-scheme: dark) {
   :root { --c-part: #7f9bb5; --c-check: #aab7c4; }
 }
+/* Cabeçalho com a capa: menos altura no celular, título legível sobre a foto */
+header {
+  background-position: center 35% !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .9), 0 0 2px rgba(0, 0, 0, .8) !important;
+}
+@media (max-width: 600px) {
+  header { padding: 1.6rem 16px !important; }
+  header h1 { font-size: 1.9rem !important; }
+  header p { font-size: 0.95rem !important; margin-top: 8px !important; line-height: 1.35; }
+}
+@media (max-width: 600px) and (orientation: landscape) {
+  header { padding: 1rem 16px !important; }
+  header h1 { font-size: 1.5rem !important; }
+  header p { display: none !important; }
+}
