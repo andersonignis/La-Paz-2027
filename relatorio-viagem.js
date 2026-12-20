@@ -1,4 +1,4 @@
-// Diário e relatório pós-viagem: anotações do diário e relatório gerado como Google Doc no Drive
+// Diário e relatório pós-viagem: anotações do diário e relatório que atualiza sempre o mesmo Google Doc
 (function () {
   const $ = id => document.getElementById(id);
   const L = k => { try { return JSON.parse(localStorage.getItem('lapaz_' + k)) || null; } catch (e) { return null; } };
@@ -7,6 +7,7 @@
   const SCOPE = 'https://www.googleapis.com/auth/drive.file';
   const EMAILS = ['anderson.ignis@hotmail.com', 'veronicadossantospaiva@gmail.com', 'nobrefl.machado@gmail.com'];
   const CHAVE_QUEM = 'lapaz_quem_autorizado';
+  const CHAVE_DOC = 'lapaz_relatorio_doc';
   const fmtR = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
   const fmtN = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -38,11 +39,11 @@
   card.id = 'relatorio-card';
   card.innerHTML = `
     <div class="titulo">📝 Diário e relatório da viagem</div>
-    <div class="sub">Anote o que não está em outro lugar do site (pesquisas, videochamadas, decisões). O relatório reúne tudo por dia e abre como Google Doc no seu Drive.</div>
+    <div class="sub">Anote o que não está em outro lugar do site (pesquisas, videochamadas, decisões). O relatório reúne tudo por dia e fica sempre no mesmo Google Doc do seu Drive.</div>
     <textarea id="rv-texto" placeholder="Ex: Pesquisei hospedagens no Airbnb em La Paz. Videochamada com a Vera para decidir os passeios."></textarea>
     <div class="botoes">
       <button type="button" class="registrar" id="rv-registrar">💾 Salvar anotação</button>
-      <button type="button" class="gerar" id="rv-gerar">📄 Gerar relatório no Drive</button>
+      <button type="button" class="gerar" id="rv-gerar">📄 Atualizar relatório no Drive</button>
     </div>
     <div class="status" id="rv-status"></div>
     <div class="diario" id="rv-diario"></div>`;
@@ -103,7 +104,7 @@
   // Monta o relatório dia a dia em HTML
   function montarRelatorio() {
     const roteiro = Object.values(L('roteiro') || {});
-    const despesas = Object.values(L('despesas') || {});
+    const despesasObj = L('despesas') || {};
     const cotacoes = L('cotacoes') || {};
     const cambioRaw = L('cambio') || {};
     const cambio = { bs: parseFloat(cambioRaw.bs) || 0.85, usd: parseFloat(cambioRaw.usd) || 5.5 };
@@ -119,7 +120,7 @@
 
     const datas = new Set();
     roteiro.forEach(a => a.data && datas.add(a.data));
-    despesas.forEach(d => d.data && datas.add(d.data));
+    Object.values(despesasObj).forEach(d => d.data && datas.add(d.data));
     cambios.forEach(r => r.data && datas.add(r.data));
     notas.forEach(n => n.data && datas.add(n.data));
     const ordenadas = Array.from(datas).sort();
@@ -127,9 +128,8 @@
     let total = 0;
     const pagoPor = {};
     participantes.forEach(p => { pagoPor[p] = 0; });
-    const despesasComId = Object.keys(L('despesas') || {});
-    despesasComId.forEach(id => {
-      const d = (L('despesas') || {})[id];
+    Object.keys(despesasObj).forEach(id => {
+      const d = despesasObj[id];
       const brl = conv(d, id);
       total += brl;
       if (pagoPor[d.pagador] !== undefined) pagoPor[d.pagador] += brl;
@@ -141,7 +141,7 @@
       ul{margin:4px 0 8px 18px}li{margin:2px 0}.nota{background:#f4f7f6;border-left:3px solid #16a085;padding:6px 10px;margin:6px 0}
       .det{color:#7f8c8d;font-size:12px}</style></head><body>`);
     partes.push('<h1>🇧🇴 La Paz, vamos subir! — Relatório da viagem</h1>');
-    partes.push('<p>Documento gerado pelo site. Edite à vontade: é um Google Doc.</p>');
+    partes.push('<p>Documento gerado pelo site e atualizado a cada geração. Edite à vontade.</p>');
 
     ordenadas.forEach(dia => {
       const dataBR = dia.split('-').reverse().join('/');
@@ -158,11 +158,11 @@
         partes.push('</ul>');
       }
 
-      const gastos = despesasComId.filter(id => (despesas.length && (L('despesas') || {})[id].data === dia));
+      const gastos = Object.keys(despesasObj).filter(id => despesasObj[id].data === dia);
       if (gastos.length) {
         partes.push('<p><b>Gastos</b></p><ul>');
         gastos.forEach(id => {
-          const d = (L('despesas') || {})[id];
+          const d = despesasObj[id];
           partes.push(`<li>${esc(d.hora || '')} — ${esc(d.desc || '')}: ${esc(fmtR.format(conv(d, id)))} <span class="det">(pagou: ${esc(d.pagador || '')})</span></li>`);
         });
         partes.push('</ul>');
@@ -177,8 +177,7 @@
         partes.push('</ul>');
       }
 
-      const notasDia = notas.filter(n => n.data === dia).sort((a, b) => (a.hora || '').localeCompare(b.hora || ''));
-      notasDia.forEach(n => {
+      notas.filter(n => n.data === dia).sort((a, b) => (a.hora || '').localeCompare(b.hora || '')).forEach(n => {
         partes.push(`<div class="nota">${esc(n.texto)}<div class="det">${esc(n.hora || '')} · ${esc(n.autor || '')}</div></div>`);
       });
     });
@@ -190,7 +189,7 @@
     return partes.join('\n');
   }
 
-  // Obtém permissão do Drive (mesmo login usado no envio de documentos)
+  // Login do Google (Identity Services), carregado só quando precisar
   function carregarGIS() {
     return new Promise((resolve, reject) => {
       if (window.google && google.accounts && google.accounts.oauth2) return resolve();
@@ -213,10 +212,9 @@
     });
   }
 
-  // Envia o HTML e pede ao Drive que converta em Google Doc
-  async function criarGoogleDoc(html, token) {
-    const nome = 'Relatório da viagem - La Paz 2027';
-    const meta = { name: nome, mimeType: 'application/vnd.google-apps.document' };
+  // Cria o Google Doc (conversão do HTML)
+  async function criarDoc(html, token) {
+    const meta = { name: 'Relatório da viagem - La Paz 2027', mimeType: 'application/vnd.google-apps.document' };
     const limite = 'lapaz' + Date.now();
     const corpo = new Blob([
       `--${limite}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n`,
@@ -233,7 +231,18 @@
     return r.json();
   }
 
-  // Compartilha como editor com as contas da viagem, para o livro ser escrito em conjunto
+  // Atualiza o conteúdo do Google Doc que já existe
+  async function atualizarDoc(id, html, token) {
+    const r = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media&fields=id,webViewLink`, {
+      method: 'PATCH',
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'text/html; charset=UTF-8' },
+      body: html
+    });
+    if (!r.ok) throw new Error('não foi possível atualizar (código ' + r.status + ')');
+    return r.json();
+  }
+
+  // Compartilha como editor com as outras contas, só na criação
   async function compartilhar(id, token, dono) {
     for (const email of EMAILS) {
       if (email.toLowerCase() === (dono || '').toLowerCase()) continue;
@@ -245,8 +254,17 @@
     }
   }
 
+  function linkDoc(doc, mensagem) {
+    const a = document.createElement('a');
+    a.href = doc.webViewLink;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = 'Abrir o relatório';
+    $('rv-status').replaceChildren(mensagem + ' ', a);
+  }
+
   $('rv-gerar').addEventListener('click', async () => {
-    if (!navigator.onLine) return status('O relatório precisa de internet para criar o documento no Drive.');
+    if (!navigator.onLine) return status('O relatório precisa de internet para atualizar o documento no Drive.');
     if (!auth || !auth.currentUser) return status('⚠️ Entre com uma conta autorizada.');
     const botao = $('rv-gerar');
     botao.disabled = true;
@@ -256,16 +274,25 @@
       await carregarGIS();
       status('Pedindo permissão do Google Drive...');
       const token = await pegarToken();
+      const idAtual = localStorage.getItem(CHAVE_DOC);
+
+      if (idAtual) {
+        status('Atualizando o relatório...');
+        try {
+          const doc = await atualizarDoc(idAtual, html, token);
+          return linkDoc(doc, '✓ Relatório atualizado.');
+        } catch (e) {
+          // Se o documento foi apagado do Drive, cria um novo e guarda o novo ID
+          status('O documento anterior não está mais disponível. Criando um novo...');
+        }
+      }
+
       status('Criando o Google Doc...');
-      const doc = await criarGoogleDoc(html, token);
-      status('Compartilhando com a viagem...');
-      await compartilhar(doc.id, token, auth.currentUser.email);
-      const a = document.createElement('a');
-      a.href = doc.webViewLink;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      a.textContent = 'Abrir o relatório';
-      $('rv-status').replaceChildren('✓ Relatório criado no seu Drive. ', a);
+      const novo = await criarDoc(html, token);
+      await compartilhar(novo.id, token, auth.currentUser.email);
+      localStorage.setItem(CHAVE_DOC, novo.id);
+      if (db && banco) db.set(db.ref(banco, 'relatorio/docId'), novo.id).catch(() => {});
+      linkDoc(novo, '✓ Relatório criado no seu Drive.');
     } catch (e) {
       status('Não foi possível gerar: ' + e.message);
     } finally {
@@ -294,6 +321,11 @@
         diario = Object.keys(v).map(id => ({ id, ...v[id] }));
         try { localStorage.setItem('lapaz_diario', JSON.stringify(v)); } catch (e) {}
         renderDiario();
+      });
+      // O ID do documento é compartilhado entre as contas autorizadas
+      bd.onValue(bd.ref(banco, 'relatorio/docId'), s => {
+        const id = s.val();
+        if (id) localStorage.setItem(CHAVE_DOC, id);
       });
     } catch (e) {
       // Sem conexão: mostra o que foi guardado
