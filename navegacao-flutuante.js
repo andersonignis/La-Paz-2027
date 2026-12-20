@@ -10,7 +10,7 @@
   transition: transform .3s ease, opacity .3s ease; }
 .fab-container.recolhido { transform: translateX(140%); opacity: 0; pointer-events: none; }
 .fab-actions { flex-direction: column !important; align-items: flex-end !important; gap: 10px !important; }
-.fab-menu { align-self: flex-end !important; max-height: calc(100vh - 190px); min-height: 120px; overflow-y: auto; }
+.fab-menu { align-self: flex-end !important; margin-right: 10px !important; max-height: calc(100vh - 60px); min-height: 120px; overflow-y: auto; }
 .fab-menu a.atual { background: #d6eaf8 !important; color: #1f6391 !important; font-weight: bold; }
 .fab-wrap { position: relative; display: inline-flex; }
 #fab-badge {
