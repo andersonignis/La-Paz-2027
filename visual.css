@@ -446,3 +446,110 @@ details.pendentes-container, details.concluidos-container {
 }
 /* Cards de resumo com faixa colorida: mantém o mesmo raio */
 #despesas > div[style*="display: flex"] > div { border-radius: var(--card-raio) !important; }
+/* Cores de cada seção: mesma cor no título e no menu */
+:root {
+  --c-agenda: #3498db;
+  --c-roteiro: #2980b9;
+  --c-info: #1abc9c;
+  --c-docs: #8e44ad;
+  --c-part: #34495e;
+  --c-orc: #f39c12;
+  --c-desp: #d35400;
+  --c-div: #27ae60;
+  --c-mapas: #16a085;
+  --c-check: #7f8c8d;
+}
+#calendario-agenda { --cor: var(--c-agenda) !important; }
+#roteiro { --cor: var(--c-roteiro) !important; }
+#info { --cor: var(--c-info) !important; }
+#documentos { --cor: var(--c-docs) !important; }
+#participantes { --cor: var(--c-part) !important; }
+#orcamento { --cor: var(--c-orc) !important; }
+#despesas { --cor: var(--c-desp) !important; }
+#acertos-divisao { --cor: var(--c-div) !important; }
+#mapas { --cor: var(--c-mapas) !important; }
+#checklist { --cor: var(--c-check) !important; }
+
+/* Menu flutuante: borda na cor da seção */
+.fab-menu a { border-left: 4px solid transparent; padding-left: 10px !important; }
+.fab-menu a[href="#calendario-agenda"] { border-left-color: var(--c-agenda) !important; }
+.fab-menu a[href="#roteiro"] { border-left-color: var(--c-roteiro) !important; }
+.fab-menu a[href="#info"] { border-left-color: var(--c-info) !important; }
+.fab-menu a[href="#documentos"] { border-left-color: var(--c-docs) !important; }
+.fab-menu a[href="#participantes"] { border-left-color: var(--c-part) !important; }
+.fab-menu a[href="#orcamento"] { border-left-color: var(--c-orc) !important; }
+.fab-menu a[href="#despesas"] { border-left-color: var(--c-desp) !important; }
+.fab-menu a[href="#acertos-divisao"] { border-left-color: var(--c-div) !important; }
+.fab-menu a[href="#mapas"] { border-left-color: var(--c-mapas) !important; }
+.fab-menu a[href="#checklist"] { border-left-color: var(--c-check) !important; }
+
+/* Barra de navegação de cima: linha na cor da seção */
+nav a { border-bottom: 3px solid transparent; padding-bottom: 2px; }
+nav a[href="#calendario-agenda"] { border-bottom-color: var(--c-agenda); }
+nav a[href="#roteiro"] { border-bottom-color: var(--c-roteiro); }
+nav a[href="#info"] { border-bottom-color: var(--c-info); }
+nav a[href="#documentos"] { border-bottom-color: var(--c-docs); }
+nav a[href="#participantes"] { border-bottom-color: var(--c-part); }
+nav a[href="#orcamento"] { border-bottom-color: var(--c-orc); }
+nav a[href="#despesas"] { border-bottom-color: var(--c-desp); }
+nav a[href="#acertos-divisao"] { border-bottom-color: var(--c-div); }
+nav a[href="#mapas"] { border-bottom-color: var(--c-mapas); }
+nav a[href="#checklist"] { border-bottom-color: var(--c-check); }
+
+/* No modo escuro, as cores escuras ficam mais claras para continuarem visíveis */
+@media (prefers-color-scheme: dark) {
+  :root { --c-part: #7f9bb5; --c-check: #aab7c4; }
+}/* Cores de cada seção: mesma cor no título e no menu */
+:root {
+  --c-agenda: #3498db;
+  --c-roteiro: #2980b9;
+  --c-info: #1abc9c;
+  --c-docs: #8e44ad;
+  --c-part: #34495e;
+  --c-orc: #f39c12;
+  --c-desp: #d35400;
+  --c-div: #27ae60;
+  --c-mapas: #16a085;
+  --c-check: #7f8c8d;
+}
+#calendario-agenda { --cor: var(--c-agenda) !important; }
+#roteiro { --cor: var(--c-roteiro) !important; }
+#info { --cor: var(--c-info) !important; }
+#documentos { --cor: var(--c-docs) !important; }
+#participantes { --cor: var(--c-part) !important; }
+#orcamento { --cor: var(--c-orc) !important; }
+#despesas { --cor: var(--c-desp) !important; }
+#acertos-divisao { --cor: var(--c-div) !important; }
+#mapas { --cor: var(--c-mapas) !important; }
+#checklist { --cor: var(--c-check) !important; }
+
+/* Menu flutuante: borda na cor da seção */
+.fab-menu a { border-left: 4px solid transparent; padding-left: 10px !important; }
+.fab-menu a[href="#calendario-agenda"] { border-left-color: var(--c-agenda) !important; }
+.fab-menu a[href="#roteiro"] { border-left-color: var(--c-roteiro) !important; }
+.fab-menu a[href="#info"] { border-left-color: var(--c-info) !important; }
+.fab-menu a[href="#documentos"] { border-left-color: var(--c-docs) !important; }
+.fab-menu a[href="#participantes"] { border-left-color: var(--c-part) !important; }
+.fab-menu a[href="#orcamento"] { border-left-color: var(--c-orc) !important; }
+.fab-menu a[href="#despesas"] { border-left-color: var(--c-desp) !important; }
+.fab-menu a[href="#acertos-divisao"] { border-left-color: var(--c-div) !important; }
+.fab-menu a[href="#mapas"] { border-left-color: var(--c-mapas) !important; }
+.fab-menu a[href="#checklist"] { border-left-color: var(--c-check) !important; }
+
+/* Barra de navegação de cima: linha na cor da seção */
+nav a { border-bottom: 3px solid transparent; padding-bottom: 2px; }
+nav a[href="#calendario-agenda"] { border-bottom-color: var(--c-agenda); }
+nav a[href="#roteiro"] { border-bottom-color: var(--c-roteiro); }
+nav a[href="#info"] { border-bottom-color: var(--c-info); }
+nav a[href="#documentos"] { border-bottom-color: var(--c-docs); }
+nav a[href="#participantes"] { border-bottom-color: var(--c-part); }
+nav a[href="#orcamento"] { border-bottom-color: var(--c-orc); }
+nav a[href="#despesas"] { border-bottom-color: var(--c-desp); }
+nav a[href="#acertos-divisao"] { border-bottom-color: var(--c-div); }
+nav a[href="#mapas"] { border-bottom-color: var(--c-mapas); }
+nav a[href="#checklist"] { border-bottom-color: var(--c-check); }
+
+/* No modo escuro, as cores escuras ficam mais claras para continuarem visíveis */
+@media (prefers-color-scheme: dark) {
+  :root { --c-part: #7f9bb5; --c-check: #aab7c4; }
+}
