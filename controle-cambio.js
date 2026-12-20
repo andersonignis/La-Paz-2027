@@ -1,4 +1,4 @@
-// Seção Câmbio: cotação atual, troca e gasto em dinheiro por pessoa, e saldo em Bs e US$
+// Seção Câmbio: cotação atual, trocas por pessoa e saldo em Bs e US$ (trocas menos gastos da seção Despesas)
 (function () {
   const $ = id => document.getElementById(id);
   const L = k => { try { return JSON.parse(localStorage.getItem('lapaz_' + k)) || null; } catch (e) { return null; } };
@@ -18,6 +18,7 @@
 #cambio .pessoa .saldo { font-size:1.05rem; font-weight:800; margin-top:4px; font-variant-numeric: tabular-nums; color:#2c3e50; }
 #cambio .pessoa .info { font-size:0.82rem; color:#7f8c8d; margin-top:4px; line-height:1.4; }
 #cambio .neg { color:#c0392b !important; }
+#cambio .obs { font-size:0.8rem; color:#7f8c8d; margin-top:8px; }
 #cambio .lista { margin-top:10px; }
 #cambio .reg { display:flex; justify-content:space-between; gap:8px; align-items:center; padding:8px 0; border-bottom:1px dashed #e2e8f0; font-size:0.9rem; color:#2c3e50; }
 #cambio .reg .det { color:#7f8c8d; font-size:0.8rem; }
@@ -58,17 +59,13 @@
   const menuPart = document.querySelector('#fab-menu a[href="#participantes"]');
   if (menuPart) menuPart.after(linkMenu);
 
-  // 2) Formulário do registro individual (troca ou gasto em dinheiro)
+  // 2) Formulário de troca: R$ pagos e moeda recebida
   const card = document.createElement('div');
   card.className = 'card-cambio';
   card.innerHTML = `
     <div class="campos">
       <select id="cb-pessoa" aria-label="Pessoa"></select>
-      <select id="cb-tipo" aria-label="Tipo">
-        <option value="troca">🔁 Troca (R$ → moeda)</option>
-        <option value="gasto">💵 Gasto em dinheiro</option>
-      </select>
-      <select id="cb-moeda" aria-label="Moeda">
+      <select id="cb-moeda" aria-label="Moeda recebida">
         <option value="Bs">Bs</option>
         <option value="US$">US$</option>
       </select>
@@ -76,7 +73,7 @@
       <input type="number" id="cb-qtd" step="0.01" min="0" placeholder="Quantidade recebida">
       <input type="number" id="cb-reais" step="0.01" min="0" placeholder="Valor em R$ pago">
       <input type="text" id="cb-obs" placeholder="Observação (opcional)">
-      <button type="button" class="add" id="cb-add">Registrar</button>
+      <button type="button" class="add" id="cb-add">Registrar troca</button>
     </div>
     <div class="vazio" id="cb-aviso" style="font-size:0.82rem;margin-top:8px;"></div>`;
   secao.append(card);
@@ -84,6 +81,11 @@
   const pessoasBox = document.createElement('div');
   pessoasBox.className = 'pessoas';
   secao.append(pessoasBox);
+
+  const obsBox = document.createElement('div');
+  obsBox.className = 'obs';
+  obsBox.textContent = 'Os gastos em Bs ou US$ são descontados automaticamente dos saldos, a partir dos lançamentos da seção Despesas.';
+  secao.append(obsBox);
 
   const listaBox = document.createElement('div');
   listaBox.className = 'lista';
@@ -115,46 +117,42 @@
     }
   }
 
-  // 3) Ajusta os campos conforme o tipo escolhido
-  function ajustarCampos() {
-    const troca = $('cb-tipo').value === 'troca';
-    $('cb-reais').style.display = troca ? '' : 'none';
-    $('cb-qtd').placeholder = troca ? 'Quantidade recebida' : 'Quantidade gasta';
-  }
-  $('cb-tipo').addEventListener('change', ajustarCampos);
-  ajustarCampos();
-
   // Cotação de uma troca (R$ por unidade da moeda)
   function cotacaoDe(r) {
-    return r.tipo === 'troca' && r.qtd > 0 ? r.reais / r.qtd : null;
+    return r.qtd > 0 ? r.reais / r.qtd : null;
   }
 
-  // 4) Saldo por pessoa: o que recebeu em troca menos o que gastou em dinheiro
-  function calcularSaldos(regs) {
+  // 3) Saldo por pessoa: trocas recebidas menos o que essa pessoa pagou em Bs ou US$ na seção Despesas
+  function calcularSaldos(trocas) {
     const saldos = {};
     nomes().forEach(n => {
       saldos[n] = { Bs: 0, 'US$': 0, reaisTroca: 0, trocaBs: 0, trocaUsd: 0, Bs_reais: 0, US_reais: 0 };
     });
-    regs.forEach(r => {
+    trocas.forEach(r => {
       const s = saldos[r.pessoa];
       if (!s) return;
-      if (r.tipo === 'troca') {
-        s[r.moeda] += r.qtd;
-        s.reaisTroca += r.reais;
-        if (r.moeda === 'Bs') { s.trocaBs += r.qtd; s.Bs_reais += r.reais; }
-        else { s.trocaUsd += r.qtd; s.US_reais += r.reais; }
-      } else if (r.tipo === 'gasto') {
-        s[r.moeda] -= r.qtd;
-      }
+      s[r.moeda] += r.qtd;
+      s.reaisTroca += r.reais;
+      if (r.moeda === 'Bs') { s.trocaBs += r.qtd; s.Bs_reais += r.reais; }
+      else { s.trocaUsd += r.qtd; s.US_reais += r.reais; }
+    });
+
+    const despesas = L('despesas') || {};
+    Object.values(despesas).forEach(d => {
+      const s = saldos[(d.pagador || '').trim()];
+      if (!s) return;
+      const valor = parseFloat(d.valor) || 0;
+      if (d.moeda === 'Bs') s.Bs -= valor;
+      else if (d.moeda === 'US$') s['US$'] -= valor;
     });
     return saldos;
   }
 
-  function renderPessoas(regs) {
+  function renderPessoas(trocas) {
     pessoasBox.replaceChildren();
     const lista = nomes();
     if (!lista.length) return;
-    const saldos = calcularSaldos(regs);
+    const saldos = calcularSaldos(trocas);
     lista.forEach(n => {
       const s = saldos[n] || {};
       const bloco = document.createElement('div');
@@ -178,66 +176,61 @@
       if (s.reaisTroca) linhas.push(`Trocou ${fmtR.format(s.reaisTroca)}`);
       if (s.trocaBs > 0) linhas.push(`Bs: cotação média ${fmtN.format(s.Bs_reais / s.trocaBs)}`);
       if (s.trocaUsd > 0) linhas.push(`US$: cotação média ${fmtN.format(s.US_reais / s.trocaUsd)}`);
-      info.textContent = linhas.join(' · ') || 'Nenhum câmbio registrado.';
+      info.textContent = linhas.join(' · ') || 'Nenhuma troca registrada.';
 
       bloco.append(nome, bs, usd, info);
       pessoasBox.append(bloco);
     });
   }
 
-  function renderLista(regs) {
+  function renderLista(trocas) {
     listaBox.replaceChildren();
-    if (!regs.length) {
+    if (!trocas.length) {
       const v = document.createElement('div');
       v.className = 'vazio';
-      v.textContent = 'Nenhum registro ainda.';
+      v.textContent = 'Nenhuma troca registrada ainda.';
       listaBox.append(v);
       return;
     }
-    regs.slice().sort((a, b) => (b.data + (b.hora || '')).localeCompare(a.data + (a.hora || ''))).forEach(r => {
+    trocas.slice().sort((a, b) => (b.data + (b.hora || '')).localeCompare(a.data + (a.hora || ''))).forEach(r => {
       const linha = document.createElement('div');
       linha.className = 'reg';
       const txt = document.createElement('div');
-      const titulo = r.tipo === 'troca'
-        ? `🔁 ${r.pessoa}: ${fmtR.format(r.reais)} → ${fmtN.format(r.qtd)} ${r.moeda}`
-        : `💵 ${r.pessoa}: gastou ${fmtN.format(r.qtd)} ${r.moeda}`;
+      txt.textContent = `🔁 ${r.pessoa}: ${fmtR.format(r.reais)} → ${fmtN.format(r.qtd)} ${r.moeda}`;
       const cot = cotacaoDe(r);
-      const det = [r.data.split('-').reverse().join('/'), cot ? `cotação ${fmtN.format(cot)}` : '', r.obs || '']
+      const det = document.createElement('div');
+      det.className = 'det';
+      det.textContent = [r.data.split('-').reverse().join('/'), cot ? `cotação ${fmtN.format(cot)}` : '', r.obs || '']
         .filter(Boolean).join(' · ');
-      txt.textContent = titulo;
-      const d = document.createElement('div');
-      d.className = 'det';
-      d.textContent = det;
-      txt.append(d);
+      txt.append(det);
       const del = document.createElement('button');
       del.type = 'button';
       del.textContent = '🗑️';
-      del.title = 'Excluir este registro';
+      del.title = 'Excluir esta troca';
       del.addEventListener('click', () => excluir(r.id));
       linha.append(txt, del);
       listaBox.append(linha);
     });
   }
 
-  let registros = [];
+  let trocas = [];
   let banco = null, db = null, auth = null;
 
   function excluir(id) {
-    if (!confirm('Excluir este registro de câmbio?')) return;
+    if (!confirm('Excluir esta troca?')) return;
     if (!db) return alert('Sem conexão com o banco de dados.');
     db.remove(db.ref(banco, 'cambios/' + id)).catch(e => alert('Não foi possível excluir: ' + e.message));
   }
 
   function atualizar() {
     preencherPessoas();
-    renderPessoas(registros);
-    renderLista(registros);
+    renderPessoas(trocas);
+    renderLista(trocas);
   }
 
-  // Registro novo
+  // Registro novo de troca
   $('cb-add').addEventListener('click', () => {
     const pessoa = $('cb-pessoa').value;
-    const tipo = $('cb-tipo').value;
     const moeda = $('cb-moeda').value;
     const data = $('cb-data').value;
     const qtd = parseFloat($('cb-qtd').value);
@@ -248,18 +241,15 @@
 
     if (!pessoa) return aviso.textContent = 'Escolha a pessoa.';
     if (!data) return aviso.textContent = 'Informe a data.';
-    if (!(qtd > 0)) return aviso.textContent = tipo === 'troca' ? 'Informe a quantidade recebida.' : 'Informe a quantidade gasta.';
-    if (tipo === 'troca' && !(reais > 0)) return aviso.textContent = 'Informe o valor em R$ pago na troca.';
+    if (!(qtd > 0)) return aviso.textContent = 'Informe a quantidade recebida.';
+    if (!(reais > 0)) return aviso.textContent = 'Informe o valor em R$ pago.';
     if (!navigator.onLine) return aviso.textContent = 'Sem internet: o registro precisa de conexão.';
     if (!db) return aviso.textContent = 'Aguarde a conexão com o banco de dados.';
     if (!auth || !auth.currentUser) return aviso.textContent = '⚠️ Entre com uma conta autorizada para registrar.';
 
     const registro = {
-      pessoa, tipo, data,
+      pessoa, tipo: 'troca', data, moeda, qtd, reais,
       hora: new Date().toTimeString().slice(0, 5),
-      moeda,
-      qtd,
-      reais: tipo === 'troca' ? reais : 0,
       obs,
       criadoPor: auth.currentUser.email || ''
     };
@@ -268,12 +258,12 @@
         $('cb-qtd').value = '';
         $('cb-reais').value = '';
         $('cb-obs').value = '';
-        aviso.textContent = '✓ Registrado.';
+        aviso.textContent = '✓ Troca registrada.';
       })
       .catch(e => aviso.textContent = 'Não foi possível registrar: ' + e.message);
   });
 
-  // Banco: registros ficam guardados no aparelho para uso sem internet
+  // Banco: trocas e despesas ficam guardadas no aparelho para uso sem internet
   async function iniciar() {
     try {
       const [app, bd, au] = await Promise.all(['firebase-app.js', 'firebase-database.js', 'firebase-auth.js'].map(f => import(BASE + f)));
@@ -282,7 +272,7 @@
       auth = au.getAuth(app.getApp());
       bd.onValue(bd.ref(banco, 'cambios'), s => {
         const v = s.val() || {};
-        registros = Object.keys(v).map(id => ({ id, ...v[id] }));
+        trocas = Object.keys(v).map(id => ({ id, ...v[id] })).filter(r => r.tipo === 'troca');
         try { localStorage.setItem('lapaz_cambios', JSON.stringify(v)); } catch (e) {}
         atualizar();
       });
@@ -293,9 +283,9 @@
 
   window.addEventListener('load', () => {
     const v = L('cambios') || {};
-    registros = Object.keys(v).map(id => ({ id, ...v[id] }));
+    trocas = Object.keys(v).map(id => ({ id, ...v[id] })).filter(r => r.tipo === 'troca');
     atualizar();
     iniciar();
-    setInterval(preencherPessoas, 2000);
+    setInterval(atualizar, 2000);
   });
 })();
