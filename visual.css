@@ -429,3 +429,20 @@ details.pendentes-container, details.concluidos-container {
   .timeline-item { margin-left: 0 !important; margin-right: 0 !important; padding: 10px 12px !important; }
   .timeline-item > div:first-child { width: 100% !important; max-width: none !important; padding-right: 0 !important; margin-right: 0 !important; }
 }
+/* Padrão único para todos os cards: mesmo arredondamento e mesma sombra */
+:root {
+  --card-raio: 12px;
+  --card-sombra: 0 2px 8px rgba(20, 40, 60, 0.08);
+}
+.container, .box-agenda-card, .card-roteiro, .checklist-item, .card-acerto,
+.tabela-responsiva, .form-group, .painel-cambio, .total-box-orcamento,
+.box-drive, details.pendentes-container, details.concluidos-container,
+#info details, #doc-lista .cartao, #upload-doc, #modo-agora, #resumo-dia,
+#pessoas-despesas .chip, #filtro-checklist, #checklist-pessoa,
+#feito-painel, #copia-painel, #presenca-painel, #historico-caixa,
+#total-moedas div, #despesas > div[style*="display: flex"] > div {
+  border-radius: var(--card-raio) !important;
+  box-shadow: var(--card-sombra) !important;
+}
+/* Cards de resumo com faixa colorida: mantém o mesmo raio */
+#despesas > div[style*="display: flex"] > div { border-radius: var(--card-raio) !important; }
