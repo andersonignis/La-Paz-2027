@@ -1,10 +1,9 @@
-// Categoria nas despesas reais: menu no formulário e planilha com coluna de categoria
+// Categoria nas despesas reais: menu no formulário (com emojis) e planilha com coluna de categoria
 (function () {
   const $ = id => document.getElementById(id);
   const L = k => { try { return JSON.parse(localStorage.getItem('lapaz_' + k)) || null; } catch (e) { return null; } };
   const BASE = 'https://www.gstatic.com/firebasejs/10.8.1/';
-   const CATEGORIAS = { 'Alimentação': '🍽️', 'Transporte': '🚕', 'Hospedagem': '🏨', 'Passeios': '🗺️', 'Compras': '🛍️', 'Outros': '📦' };
-  select.innerHTML = '<option value="">🏷️ Categoria</option>' +
+  const CATEGORIAS = { 'Alimentação': '🍽️', 'Transporte': '🚕', 'Hospedagem': '🏨', 'Passeios': '🗺️', 'Compras': '🛍️', 'Outros': '📦' };
 
   document.head.insertAdjacentHTML('beforeend', `<style>
 #cat-despesa { padding:8px; border:1px solid #ccc; border-radius:6px; font:inherit; flex:1; min-width:150px; background:#fff; color:#2c3e50; }
@@ -20,7 +19,7 @@
   const select = document.createElement('select');
   select.id = 'cat-despesa';
   select.setAttribute('aria-label', 'Categoria');
-  select.innerHTML = '<option value="">Categoria</option>' +
+  select.innerHTML = '<option value="">🏷️ Categoria</option>' +
     Object.keys(CATEGORIAS).map(c => `<option value="${c}">${CATEGORIAS[c]} ${c}</option>`).join('');
   valor.insertAdjacentElement('afterend', select);
 
