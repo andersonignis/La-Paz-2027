@@ -1,8 +1,11 @@
 // Seção Câmbio: cotação atual, trocas por pessoa e saldo em Bs e US$ (trocas menos gastos da seção Despesas)
+// Saldos e trocas individuais só para contas autorizadas; os demais veem apenas o total do grupo
 (function () {
   const $ = id => document.getElementById(id);
   const L = k => { try { return JSON.parse(localStorage.getItem('lapaz_' + k)) || null; } catch (e) { return null; } };
   const BASE = 'https://www.gstatic.com/firebasejs/10.8.1/';
+  const EMAILS = ['anderson.ignis@hotmail.com', 'veronicadossantospaiva@gmail.com', 'nobrefl.machado@gmail.com'];
+  const CHAVE_QUEM = 'lapaz_quem_autorizado';
   const fmtR = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
   const fmtN = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -18,17 +21,21 @@
 #cambio .pessoa .saldo { font-size:1.05rem; font-weight:800; margin-top:4px; font-variant-numeric: tabular-nums; color:#2c3e50; }
 #cambio .pessoa .info { font-size:0.82rem; color:#7f8c8d; margin-top:4px; line-height:1.4; }
 #cambio .neg { color:#c0392b !important; }
+#cambio .total { border-left:5px solid #00897b; background:#f8f9fa; border-radius:10px; padding:12px 14px; margin-top:12px; }
+#cambio .total .titulo { font-weight:800; color:#2c3e50; }
+#cambio .total .saldo { font-size:1.1rem; font-weight:800; margin-top:4px; font-variant-numeric: tabular-nums; color:#2c3e50; }
 #cambio .obs { font-size:0.8rem; color:#7f8c8d; margin-top:8px; }
 #cambio .lista { margin-top:10px; }
 #cambio .reg { display:flex; justify-content:space-between; gap:8px; align-items:center; padding:8px 0; border-bottom:1px dashed #e2e8f0; font-size:0.9rem; color:#2c3e50; }
 #cambio .reg .det { color:#7f8c8d; font-size:0.8rem; }
 #cambio .reg button { background:#c0392b; color:#fff; border:none; border-radius:6px; padding:4px 8px; font-size:0.8rem; }
 #cambio .vazio { color:#7f8c8d; font-style:italic; }
+#cambio .oculto { display:none !important; }
 @media (prefers-color-scheme: dark) {
   #cambio .card-cambio { background:#2a3744; border-color:#36485a; }
   #cambio select, #cambio input { background:#1b2530; color:#e4e9ee; border-color:#41566b; }
-  #cambio .pessoa { background:#33445a; }
-  #cambio .pessoa .nome, #cambio .pessoa .saldo, #cambio .reg { color:#e4e9ee; }
+  #cambio .pessoa, #cambio .total { background:#33445a; }
+  #cambio .pessoa .nome, #cambio .pessoa .saldo, #cambio .total .titulo, #cambio .total .saldo, #cambio .reg { color:#e4e9ee; }
   #cambio .reg { border-color:#41566b; }
 }
 </style>`);
@@ -59,9 +66,10 @@
   const menuPart = document.querySelector('#fab-menu a[href="#participantes"]');
   if (menuPart) menuPart.after(linkMenu);
 
-  // 2) Formulário de troca: R$ pagos e moeda recebida
+  // 2) Formulário de troca: R$ pagos e moeda recebida (só para autorizados)
   const card = document.createElement('div');
   card.className = 'card-cambio';
+  card.id = 'cb-form';
   card.innerHTML = `
     <div class="campos">
       <select id="cb-pessoa" aria-label="Pessoa"></select>
@@ -78,9 +86,14 @@
     <div class="vazio" id="cb-aviso" style="font-size:0.82rem;margin-top:8px;"></div>`;
   secao.append(card);
 
+  // Área de saldos: por pessoa (autorizados) ou total do grupo (demais)
   const pessoasBox = document.createElement('div');
   pessoasBox.className = 'pessoas';
   secao.append(pessoasBox);
+
+  const totalBox = document.createElement('div');
+  totalBox.className = 'total';
+  secao.append(totalBox);
 
   const obsBox = document.createElement('div');
   obsBox.className = 'obs';
@@ -106,6 +119,12 @@
     return Object.values(L('participantes') || {}).map(p => (p.nome || '').trim()).filter(Boolean);
   }
 
+  // Autorizado: conta logada com e-mail da lista
+  function podeVer() {
+    const email = (localStorage.getItem(CHAVE_QUEM) || '').toLowerCase().trim();
+    return !!email && EMAILS.includes(email);
+  }
+
   function preencherPessoas() {
     const sel = $('cb-pessoa');
     const atual = sel.value;
@@ -122,7 +141,7 @@
     return r.qtd > 0 ? r.reais / r.qtd : null;
   }
 
-  // 3) Saldo por pessoa: trocas recebidas menos o que essa pessoa pagou em Bs ou US$ na seção Despesas
+  // Saldo por pessoa: trocas recebidas menos o que essa pessoa pagou em Bs ou US$ na seção Despesas
   function calcularSaldos(trocas) {
     const saldos = {};
     nomes().forEach(n => {
@@ -148,6 +167,7 @@
     return saldos;
   }
 
+  // Autorizados: saldos individuais
   function renderPessoas(trocas) {
     pessoasBox.replaceChildren();
     const lista = nomes();
@@ -183,6 +203,26 @@
     });
   }
 
+  // Demais visitantes: só o total do grupo, sem nomes
+  function renderTotal(trocas) {
+    totalBox.replaceChildren();
+    const saldos = calcularSaldos(trocas);
+    let bs = 0, usd = 0;
+    Object.keys(saldos).forEach(n => { bs += saldos[n].Bs; usd += saldos[n]['US$']; });
+
+    const t = document.createElement('div');
+    t.className = 'titulo';
+    t.textContent = '💰 Câmbio do grupo';
+    const linhaBs = document.createElement('div');
+    linhaBs.className = 'saldo' + (bs < -0.005 ? ' neg' : '');
+    linhaBs.textContent = `Bs ${fmtN.format(bs)}`;
+    const linhaUsd = document.createElement('div');
+    linhaUsd.className = 'saldo' + (usd < -0.005 ? ' neg' : '');
+    linhaUsd.textContent = `US$ ${fmtN.format(usd)}`;
+    totalBox.append(t, linhaBs, linhaUsd);
+  }
+
+  // Lista de trocas: só para autorizados
   function renderLista(trocas) {
     listaBox.replaceChildren();
     if (!trocas.length) {
@@ -222,13 +262,23 @@
     db.remove(db.ref(banco, 'cambios/' + id)).catch(e => alert('Não foi possível excluir: ' + e.message));
   }
 
+  // Mostra ou esconde o que é individual, conforme a conta
   function atualizar() {
-    preencherPessoas();
-    renderPessoas(trocas);
-    renderLista(trocas);
+    const ver = podeVer();
+    card.classList.toggle('oculto', !ver);
+    listaBox.classList.toggle('oculto', !ver);
+    pessoasBox.classList.toggle('oculto', !ver);
+    totalBox.classList.toggle('oculto', ver);
+    if (ver) {
+      preencherPessoas();
+      renderPessoas(trocas);
+      renderLista(trocas);
+    } else {
+      renderTotal(trocas);
+    }
   }
 
-  // Registro novo de troca
+  // Registro novo de troca (só autorizados)
   $('cb-add').addEventListener('click', () => {
     const pessoa = $('cb-pessoa').value;
     const moeda = $('cb-moeda').value;
@@ -263,13 +313,19 @@
       .catch(e => aviso.textContent = 'Não foi possível registrar: ' + e.message);
   });
 
-  // Banco: trocas e despesas ficam guardadas no aparelho para uso sem internet
+  // Banco e login: registros ficam guardados no aparelho; a conta define o que aparece
   async function iniciar() {
     try {
       const [app, bd, au] = await Promise.all(['firebase-app.js', 'firebase-database.js', 'firebase-auth.js'].map(f => import(BASE + f)));
       db = bd;
       banco = bd.getDatabase(app.getApp());
       auth = au.getAuth(app.getApp());
+      au.onAuthStateChanged(auth, user => {
+        const ok = !!user && EMAILS.includes((user.email || '').toLowerCase().trim());
+        if (ok) localStorage.setItem(CHAVE_QUEM, user.email);
+        else localStorage.removeItem(CHAVE_QUEM);
+        atualizar();
+      });
       bd.onValue(bd.ref(banco, 'cambios'), s => {
         const v = s.val() || {};
         trocas = Object.keys(v).map(id => ({ id, ...v[id] })).filter(r => r.tipo === 'troca');
