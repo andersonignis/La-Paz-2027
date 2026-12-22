@@ -639,3 +639,29 @@ header {
   grid-column: 2 !important;
   white-space: nowrap !important;
 }
+/* Horários livres: o botão vira um + no centro */
+.btn-preencher-slot {
+  width: 38px !important;
+  height: 38px !important;
+  padding: 0 !important;
+  border: none;
+  border-radius: 10px;
+  background: #27ae60;
+  color: transparent !important;
+  font-size: 0;
+  position: relative;
+  box-shadow: 0 3px 8px rgba(0,0,0,.25);
+  cursor: pointer;
+}
+.btn-preencher-slot::after {
+  content: '+';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: bold;
+  line-height: 1;
+}
