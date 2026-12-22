@@ -714,3 +714,16 @@ nav a[href="#cambio"] {
 #fab-menu a[href="#cambio"]::before {
   background: #00897b;
 }
+/* Participantes: faixa colorida visível nos dois modos */
+nav a[href="#participantes"] {
+  border-bottom: 3px solid #5d6d7e !important;
+}
+#fab-menu a[href="#participantes"]::before {
+  background: #5d6d7e !important;
+}
+@media (prefers-color-scheme: light) {
+  nav a[href="#participantes"] {
+    background: #34495e !important;
+    color: #fff !important;
+  }
+}
