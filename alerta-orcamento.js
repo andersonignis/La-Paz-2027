@@ -1,5 +1,6 @@
 // Alerta de orçamento: vincula despesas a itens do orçamento, mostra progresso, ritmo por dia
 // e avisa em 50%, 80%, 100% e, depois de estourar, o valor que já ultrapassou.
+// Com categoria-orcamento.js, o campo "Item do orçamento" mostra só os itens da categoria escolhida.
 (function () {
   const $ = id => document.getElementById(id);
   const L = k => { try { return JSON.parse(localStorage.getItem('lapaz_' + k)) || null; } catch (e) { return null; } };
@@ -76,13 +77,22 @@
     btn.before(wrap);
   }
 
+  // Mostra só os itens da categoria da despesa (itens sem categoria aparecem sempre)
+  function itemVisivelParaDespesa(k) {
+    const catDesp = typeof window.categoriaAtualDespesa === 'function' ? window.categoriaAtualDespesa() : '';
+    if (!catDesp || typeof window.categoriaDoOrcamento !== 'function') return true;
+    const catItem = window.categoriaDoOrcamento(k);
+    return catItem === catDesp || catItem === (window.CATEGORIA_SEM || 'Sem categoria');
+  }
+
   function preencherSelect() {
     const sel = $('vinculo-despesa');
     if (!sel) return;
     const orc = L('orcamento') || {};
     const atual = sel.value;
+    const chaves = Object.keys(orc).filter(itemVisivelParaDespesa);
     const opcoes = ['<option value="">Sem vínculo</option>'].concat(
-      Object.keys(orc).map(k => {
+      chaves.map(k => {
         const it = orc[k];
         const prev = previstoDe(it);
         return `<option value="${k}">${it.desc} (previsto R$ ${prev.toFixed(2)})</option>`;
@@ -90,7 +100,7 @@
     ).join('');
     if (sel.innerHTML !== opcoes) {
       sel.innerHTML = opcoes;
-      sel.value = atual;
+      sel.value = chaves.includes(atual) ? atual : '';
     }
   }
 
