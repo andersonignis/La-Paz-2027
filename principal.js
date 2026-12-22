@@ -1094,6 +1094,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebas
             moeda: document.getElementById('moeda-despesa').value,
             valor: document.getElementById('valor-despesa').value,
             pagador: document.getElementById('pagador-despesa').value,
+                        itemOrcamento: document.getElementById('vinculo-despesa')?.value || '',
             dividido: divisao
         };
         const editKey = document.getElementById('edit-id-despesa').value;
