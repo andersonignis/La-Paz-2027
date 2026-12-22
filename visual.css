@@ -685,3 +685,25 @@ header {
 #orcamento .btn-icone:hover,
 #despesas .btn-icone:hover,
 #roteiro  .btn-icone:hover { filter: brightness(1.1); }
+/* Botões de ícone do cabeçalho das seções: redondos, coloridos e com sombra */
+h2 .btn-export {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  padding: 0 !important;
+  margin-left: 6px !important;
+  border: none !important;
+  border-radius: 50% !important;
+  background: #2c3e50 !important;
+  color: #fff !important;
+  font-size: 1.15rem !important;
+  box-shadow: 0 3px 8px rgba(0,0,0,.25) !important;
+  cursor: pointer;
+}
+#roteiro h2 .btn-export  { background: #2980b9 !important; }
+#orcamento h2 .btn-export { background: #e67e22 !important; }
+#despesas h2 .btn-export  { background: #d35400 !important; }
+h2 .btn-export:hover { filter: brightness(1.1); }
