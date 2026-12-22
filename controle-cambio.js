@@ -262,19 +262,18 @@
     db.remove(db.ref(banco, 'cambios/' + id)).catch(e => alert('Não foi possível excluir: ' + e.message));
   }
 
-  // Mostra ou esconde o que é individual, conforme a conta
+  // Visitantes: veem só a cotação e o conversor. Autorizados: veem tudo.
   function atualizar() {
     const ver = podeVer();
     card.classList.toggle('oculto', !ver);
     listaBox.classList.toggle('oculto', !ver);
     pessoasBox.classList.toggle('oculto', !ver);
-    totalBox.classList.toggle('oculto', ver);
+    totalBox.classList.add('oculto');
+    obsBox.classList.toggle('oculto', !ver);
     if (ver) {
       preencherPessoas();
       renderPessoas(trocas);
       renderLista(trocas);
-    } else {
-      renderTotal(trocas);
     }
   }
 
