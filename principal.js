@@ -509,7 +509,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebas
         if (sugestoesVagas.length > 0) {
             const headerVagos = document.createElement('div');
             headerVagos.style.cssText = "font-size: 0.85rem; font-weight: bold; color: #27ae60; margin-top: 15px; margin-bottom: 8px;";
-            headerVagos.textContent = "💡 Horários vagos sugeridos para novas atrações:";
+            headerVagos.textContent = "💡 Horários livres:";
             container.appendChild(headerVagos);
 
             sugestoesVagas.forEach(slot => {
