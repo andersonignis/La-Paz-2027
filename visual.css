@@ -665,3 +665,23 @@ header {
   font-weight: bold;
   line-height: 1;
 }
+/* Botões de ícone: só o símbolo, com cor e sombra */
+.btn-icone {
+  width: 38px;
+  height: 38px;
+  padding: 0 !important;
+  border: none;
+  border-radius: 10px;
+  font-size: 1.1rem;
+  line-height: 38px;
+  text-align: center;
+  color: #fff;
+  box-shadow: 0 3px 8px rgba(0,0,0,.25);
+  cursor: pointer;
+}
+#orcamento .btn-icone { background: #e67e22; }
+#despesas .btn-icone  { background: #d35400; }
+#roteiro  .btn-icone  { background: #2980b9; }
+#orcamento .btn-icone:hover,
+#despesas .btn-icone:hover,
+#roteiro  .btn-icone:hover { filter: brightness(1.1); }
