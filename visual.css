@@ -587,19 +587,30 @@ header {
   header h1 { font-size: 1.5rem !important; }
   header p { display: none !important; }
 }
-/* Campo de arquivo: ocupa a linha com o botão Enviar e criar cartão */
-#documentos input[type="file"] {
+/* Campo de arquivo: fica ao lado do botão Enviar e criar cartão */
+#upload-doc .campos {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+#upload-doc #ud-tipo,
+#upload-doc #ud-nome,
+#upload-doc #ud-data {
+  grid-column: 1 / -1;
   width: 100%;
   max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+#upload-doc #ud-arquivo {
+  grid-column: 1;
+  width: 100%;
+  min-width: 0;
   box-sizing: border-box;
   font-size: 0.9rem;
 }
-#documentos div:has(> input[type="file"]) {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-#documentos div:has(> input[type="file"]) > button {
-  flex-shrink: 0;
+#upload-doc #ud-enviar {
+  grid-column: 2;
+  white-space: nowrap;
 }
