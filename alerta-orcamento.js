@@ -136,6 +136,8 @@
 
     const dias = diasDaViagem();
     let html = '<div class="titulo">📊 Progresso do orçamento</div>';
+    let itensHtml = '';
+    const abertoAntes = !!(card.querySelector('details.det-itens') && card.querySelector('details.det-itens').open);
 
     chaves.forEach(k => {
       const it = orc[k];
@@ -156,7 +158,7 @@
         .map(d => `<div class="lanc">${d.data ? d.data.split('-').reverse().join('/') : ''} ${d.hora || ''} · ${d.desc || ''}<br><small>${d.moeda} ${parseFloat(d.valor).toFixed(2)} · ${fmtR.format(paraBRL(d.valor, d.moeda))} · pagou: ${d.pagador || ''}</small></div>`)
         .join('') || '<div class="lanc"><small>Nenhum lançamento vinculado ainda.</small></div>';
 
-      html += `
+      itensHtml += `
         <div class="item ${classe}">
           <div class="nome">${it.desc}</div>
           <div class="valores">Gasto ${fmtR.format(gasto)} de ${fmtR.format(previsto)} (${Math.round(pct)}%)</div>
@@ -165,6 +167,8 @@
           <details><summary>Ver lançamentos (${lanc.length})</summary>${linhasLanc}</details>
         </div>`;
     });
+
+    html += `<details class="det-itens"${abertoAntes ? ' open' : ''}><summary>📋 Detalhes por item (${chaves.length})</summary>${itensHtml}</details>`;
 
     if (html !== ultimoHtml) {
       card.innerHTML = html;
