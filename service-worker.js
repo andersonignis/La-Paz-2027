@@ -46,6 +46,7 @@ const ARQUIVOS = [
   './contagem-legivel.js',
   './alerta-orcamento.js',
   './categoria-orcamento.js',
+  './icones-categoria.js',
   './capa.jpg',
   './manifest.json',
   FIREBASE + 'firebase-app.js',
