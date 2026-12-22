@@ -587,3 +587,19 @@ header {
   header h1 { font-size: 1.5rem !important; }
   header p { display: none !important; }
 }
+/* Campo de arquivo: ocupa a linha com o botão Enviar e criar cartão */
+#documentos input[type="file"] {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  font-size: 0.9rem;
+}
+#documentos div:has(> input[type="file"]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+#documentos div:has(> input[type="file"]) > button {
+  flex-shrink: 0;
+}
