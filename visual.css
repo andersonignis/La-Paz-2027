@@ -707,3 +707,10 @@ h2 .btn-export {
 #orcamento h2 .btn-export { background: #e67e22 !important; }
 #despesas h2 .btn-export  { background: #d35400 !important; }
 h2 .btn-export:hover { filter: brightness(1.1); }
+/* Câmbio: faixa de cor própria na barra de navegação */
+nav a[href="#cambio"] {
+  border-bottom: 3px solid #00897b;
+}
+#fab-menu a[href="#cambio"]::before {
+  background: #00897b;
+}
