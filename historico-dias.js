@@ -31,7 +31,7 @@
   botao.type = 'button';
   botao.className = 'btn-export';
   botao.id = 'btn-historico';
-  botao.textContent = '📊 Histórico';
+  botao.textContent = '📊';
   botao.title = 'Gastos por dia';
   cabecalho.prepend(botao);
 
