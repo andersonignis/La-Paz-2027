@@ -66,7 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const botao = document.createElement('button');
   botao.type = 'button';
   botao.className = 'btn-export';
-  botao.textContent = '💬 WhatsApp';
+  botao.textContent = '💬';
   botao.title = 'Enviar o roteiro pelo WhatsApp';
   botao.addEventListener('click', compartilharRoteiro);
   cabecalho.prepend(botao);
