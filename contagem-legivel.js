@@ -1,6 +1,6 @@
-// Contagem regressiva legível no card "Próxima": troca "EM 116023 MIN" por "EM 3 MESES"
+// Contagem regressiva legível no card "Próxima": troca "EM 115950 MIN" por "EM 3 MESES"
 (function () {
-  const REGEX = /EM (\d+) MIN\b/;
+  const REGEX = /em\s*(\d+)\s*min\b/i;
 
   function formatar(minutos) {
     if (minutos < 60) return `EM ${minutos} MIN`;
@@ -15,21 +15,32 @@
   function trocar() {
     const raiz = document.querySelector('.container');
     if (!raiz) return;
-    const caminhador = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
-    let no;
-    while ((no = caminhador.nextNode())) {
-      const m = no.nodeValue.match(REGEX);
-      if (m) {
-        const novo = formatar(parseInt(m[1], 10));
-        const atual = m[0];
-        if (atual !== novo) no.nodeValue = no.nodeValue.replace(atual, novo);
-        // Confere só o primeiro encontrado, que é o card Próxima
-        break;
-      }
-    }
+
+    // Acha o menor elemento que contém "PRÓXIMA" e a contagem
+    const candidatos = Array.from(raiz.querySelectorAll('*')).filter(el => {
+      const txt = el.textContent || '';
+      return /pr[óo]xima/i.test(txt) && REGEX.test(txt);
+    });
+    if (!candidatos.length) return;
+
+    const alvo = candidatos.find(el =>
+      !Array.from(el.children).some(filho => {
+        const t = filho.textContent || '';
+        return /pr[óo]xima/i.test(t) && REGEX.test(t);
+      })
+    );
+    if (!alvo) return;
+
+    const texto = alvo.textContent;
+    const m = texto.match(REGEX);
+    if (!m) return;
+    const novo = formatar(parseInt(m[1], 10));
+    if (m[0].toUpperCase() === novo) return;
+
+    // Só altera se o texto mudou, para não piscar a tela
+    alvo.textContent = texto.replace(m[0], novo);
   }
 
-  // Intervalo simples (sem observar mudanças, para não travar a página)
   window.addEventListener('load', () => {
     trocar();
     setInterval(trocar, 1000);
