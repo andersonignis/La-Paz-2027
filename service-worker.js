@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lapaz-cache-v46';
+const CACHE_NAME = 'lapaz-cache-v47';
 const FIREBASE = 'https://www.gstatic.com/firebasejs/10.8.1/';
 
 // Arquivos guardados no aparelho já na instalação.
@@ -30,12 +30,18 @@ const ARQUIVOS = [
   './entrada-suave.js',
   './conversor.js',
   './backup-dados.js',
-  './categoria-despesas.js', 
+  './categoria-despesas.js',
   './indicador-sync.js',
   './resumo-whatsapp.js',
   './controle-cambio.js',
   './relatorio-viagem.js',
   './anotacoes-recolher.js',
+  './conflitos.js',
+  './formularios-recolhidos.js',
+  './despesas-pessoa.js',
+  './despesas-cambio.js',
+  './cores-pessoas.js',
+  './checklist-pessoa.js',
   './capa.jpg',
   './manifest.json',
   FIREBASE + 'firebase-app.js',
