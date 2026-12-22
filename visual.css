@@ -614,3 +614,28 @@ header {
   grid-column: 2;
   white-space: nowrap;
 }
+/* Forçar layout do formulário de envio: arquivo ao lado do botão */
+#upload-doc .campos {
+  display: grid !important;
+  grid-template-columns: 1fr auto !important;
+  gap: 8px !important;
+  align-items: center !important;
+}
+#upload-doc #ud-tipo,
+#upload-doc #ud-nome,
+#upload-doc #ud-data {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+#upload-doc #ud-arquivo {
+  grid-column: 1 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+#upload-doc #ud-enviar {
+  grid-column: 2 !important;
+  white-space: nowrap !important;
+}
