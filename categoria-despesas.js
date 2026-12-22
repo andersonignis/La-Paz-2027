@@ -4,6 +4,8 @@
   const L = k => { try { return JSON.parse(localStorage.getItem('lapaz_' + k)) || null; } catch (e) { return null; } };
   const BASE = 'https://www.gstatic.com/firebasejs/10.8.1/';
   const CATEGORIAS = { 'Alimentação': '🍽️', 'Transporte': '🚕', 'Hospedagem': '🏨', 'Passeios': '🗺️', 'Compras': '🛍️', 'Outros': '📦' };
+  const CHAVE_PENDENTES = 'lapaz_categorias_pendentes';
+  const VALIDADE_MS = 15 * 60 * 1000; // categoria pendente expira depois de 15 min
 
   document.head.insertAdjacentHTML('beforeend', `<style>
 #cat-despesa { padding:8px; border:1px solid #ccc; border-radius:6px; font:inherit; flex:1; min-width:150px; background:#fff; color:#2c3e50; }
@@ -25,9 +27,21 @@
 
   let banco = null, db = null, auth = null;
   let chavesConhecidas = null;   // despesas já vistas
-  let novaCategoria = null;      // categoria escolhida para um lançamento novo (aguarda a chave)
 
   function categoriasSalvas() { return L('categorias') || {}; }
+
+  // ---------- Fila de categorias pendentes (lançamentos novos) ----------
+  function lerPendentes() {
+    try { return JSON.parse(localStorage.getItem(CHAVE_PENDENTES)) || []; } catch (e) { return []; }
+  }
+  function salvarPendentes(lista) {
+    try { localStorage.setItem(CHAVE_PENDENTES, JSON.stringify(lista)); } catch (e) {}
+  }
+
+  // Dados que identificam um lançamento (são os mesmos que o site grava)
+  function assinatura(d) {
+    return [d.desc || '', d.data || '', d.hora || '', d.moeda || '', String(d.valor ?? ''), d.pagador || ''].join('|');
+  }
 
   // Ao editar, a categoria da despesa aparece selecionada
   document.addEventListener('click', e => {
@@ -37,29 +51,54 @@
     setTimeout(() => { select.value = categoriasSalvas()[id] || ''; }, 150);
   }, true);
 
-  // Guarda a categoria escolhida antes do formulário ser limpo pelo site
+  // Roda antes do site salvar o formulário: guarda a categoria escolhida
   form.addEventListener('submit', () => {
     const cat = select.value;
     const editKey = $('edit-id-despesa').value;
+
     if (editKey) {
-      if (cat && db) db.set(db.ref(banco, 'categorias/' + editKey), cat).catch(() => {});
+      // Edição: grava a categoria escolhida, ou remove a antiga se ficou vazia
+      if (db && banco) {
+        const caminho = db.ref(banco, 'categorias/' + editKey);
+        const acao = cat ? db.set(caminho, cat) : db.remove(caminho);
+        acao.catch(() => {});
+      }
     } else if (cat) {
-      novaCategoria = cat;
+      // Lançamento novo: guarda a categoria junto com os dados que identificam a despesa
+      const dados = {
+        desc: $('desc-despesa').value,
+        data: $('data-despesa').value,
+        hora: $('hora-despesa').value || '12:00',
+        moeda: $('moeda-despesa').value,
+        valor: $('valor-despesa').value,
+        pagador: $('pagador-despesa').value
+      };
+      const fila = lerPendentes().filter(p => Date.now() - p.t < VALIDADE_MS);
+      fila.push({ assin: assinatura(dados), cat, t: Date.now() });
+      salvarPendentes(fila);
     }
     select.value = '';
   }, true);
 
-  // Quando um lançamento novo aparece no banco, grava a categoria escolhida para ele
+  // Quando um lançamento novo aparece no banco, associa a categoria pendente que tem os mesmos dados
   function ouvirDespesas(s) {
-    const atuais = Object.keys(s.val() || {});
+    const todas = s.val() || {};
+    const atuais = Object.keys(todas);
     if (chavesConhecidas === null) { chavesConhecidas = new Set(atuais); return; }
     const novas = atuais.filter(k => !chavesConhecidas.has(k));
     atuais.forEach(k => chavesConhecidas.add(k));
-    if (novas.length && novaCategoria && db && auth && auth.currentUser) {
-      const upd = {};
-      novas.forEach(k => { upd[k] = novaCategoria; });
-      db.update(db.ref(banco, 'categorias'), upd).then(() => { novaCategoria = null; }).catch(() => {});
-    }
+    if (!novas.length || !db || !auth || !auth.currentUser) return;
+
+    let fila = lerPendentes().filter(p => Date.now() - p.t < VALIDADE_MS);
+    novas.forEach(k => {
+      const assin = assinatura(todas[k]);
+      const i = fila.findIndex(p => p.assin === assin);
+      if (i === -1) return;
+      const cat = fila[i].cat;
+      fila.splice(i, 1);
+      db.set(db.ref(banco, 'categorias/' + k), cat).catch(() => {});
+    });
+    salvarPendentes(fila);
   }
 
   // Planilha de despesas com a coluna Categoria (substitui o botão original)
