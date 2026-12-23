@@ -37,7 +37,7 @@
 
   // Valor de uma despesa em R$, pela cotação guardada no momento do lançamento
   function emReais(d, id, cotacoes, cambio) {
-    const c = cotacoes[id] || cambio;
+    const c = d.cotacaoLanc || cotacoes[id] || cambio;
     const n = parseFloat(d.valor) || 0;
     if (d.moeda === 'Bs') return n * c.bs;
     if (d.moeda === 'US$') return n * c.usd;
