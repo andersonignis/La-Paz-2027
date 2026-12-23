@@ -47,7 +47,9 @@
 
         if (despesasObj) {
             Object.values(despesasObj).forEach(d => {
-                const totalBRL = converterMoeda(d.valor, d.moeda);
+                const totalBRL = d.cotacaoLanc && d.moeda === 'Bs' ? (parseFloat(d.valor) || 0) * d.cotacaoLanc.bs
+                    : d.cotacaoLanc && d.moeda === 'US$' ? (parseFloat(d.valor) || 0) * d.cotacaoLanc.usd
+                    : converterMoeda(d.valor, d.moeda);
                 const pagador = (d.pagador || '').trim();
                 const divStr = d.dividido || "Todos do grupo";
 
