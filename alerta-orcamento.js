@@ -51,6 +51,14 @@
   function numParticipantes() {
     return Math.max(1, Object.keys(L('participantes') || {}).length);
   }
+  // Usa a cotação do momento do lançamento; sem ela, usa a cotação atual
+  function brlDesp(d) {
+    const n = parseFloat(d.valor) || 0;
+    const c = d.cotacaoLanc || {};
+    if (d.moeda === 'Bs') return n * (c.bs || cotacoes().bs);
+    if (d.moeda === 'US$') return n * (c.usd || cotacoes().usd);
+    return n;
+  }
   function previstoDe(item) {
     const base = paraBRL(item.valor, item.moeda);
     return item.tipo === 'Individual' ? base * numParticipantes() : base;
@@ -151,7 +159,7 @@
       const it = orc[k];
       const previsto = previstoDe(it);
       const lanc = lancamentosDo(k);
-      const gasto = lanc.reduce((s, d) => s + paraBRL(d.valor, d.moeda), 0);
+      const gasto = lanc.reduce((s, d) => s + brlDesp(d), 0);
       const pct = previsto > 0 ? (gasto / previsto) * 100 : 0;
       const larg = Math.min(pct, 100);
       const cor = pct >= 100 ? '#c0392b' : pct >= 80 ? '#e67e22' : pct >= 50 ? '#f1c40f' : '#27ae60';
@@ -163,7 +171,7 @@
 
       const linhasLanc = lanc
         .sort((a, b) => (a.data || '').localeCompare(b.data || ''))
-        .map(d => `<div class="lanc">${d.data ? d.data.split('-').reverse().join('/') : ''} ${d.hora || ''} · ${d.desc || ''}<br><small>${d.moeda} ${parseFloat(d.valor).toFixed(2)} · ${fmtR.format(paraBRL(d.valor, d.moeda))} · pagou: ${d.pagador || ''}</small></div>`)
+        .map(d => `<div class="lanc">${d.data ? d.data.split('-').reverse().join('/') : ''} ${d.hora || ''} · ${d.desc || ''}<br><small>${d.moeda} ${parseFloat(d.valor).toFixed(2)} · ${fmtR.format(brlDesp(d))} · pagou: ${d.pagador || ''}</small></div>`)
         .join('') || '<div class="lanc"><small>Nenhum lançamento vinculado ainda.</small></div>';
 
       itensHtml += `
@@ -202,7 +210,7 @@
     Object.keys(orc).forEach(k => {
       const it = orc[k];
       const previsto = previstoDe(it);
-      const gasto = lancamentosDo(k).reduce((s, d) => s + paraBRL(d.valor, d.moeda), 0);
+      const gasto = lancamentosDo(k).reduce((s, d) => s + brlDesp(d), 0);
       atuais[k] = gasto;
       if (previsto <= 0) return;
 
