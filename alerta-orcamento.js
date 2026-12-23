@@ -68,6 +68,9 @@
   }
 
   // ---------- Campo de vínculo no formulário de despesas ----------
+  let ultimoToque = 0;          // quando o campo de vínculo foi tocado pela última vez
+  let ultimoSelectHtml = '';    // lista de opções já desenhada
+
   function garantirSelect() {
     const btn = $('btn-salvar-despesa');
     if (!btn || $('vinculo-despesa')) return;
@@ -75,6 +78,9 @@
     wrap.className = 'vinculo-wrap';
     wrap.innerHTML = '<label for="vinculo-despesa">Item do orçamento (opcional)</label><select id="vinculo-despesa"></select>';
     btn.before(wrap);
+    const campo = $('vinculo-despesa');
+    if (campo) ['touchstart', 'mousedown', 'focus'].forEach(ev =>
+      campo.addEventListener(ev, () => { ultimoToque = Date.now(); }, { passive: true }));
   }
 
   // Mostra só os itens da categoria da despesa (itens sem categoria aparecem sempre)
@@ -98,8 +104,10 @@
         return `<option value="${k}">${it.desc} (previsto R$ ${prev.toFixed(2)})</option>`;
       })
     ).join('');
-    if (sel.innerHTML !== opcoes) {
+    const usuarioEscolhendo = Date.now() - ultimoToque < 8000 || document.activeElement === sel;
+    if (opcoes !== ultimoSelectHtml && !usuarioEscolhendo) {
       sel.innerHTML = opcoes;
+      ultimoSelectHtml = opcoes;
       sel.value = chaves.includes(atual) ? atual : '';
     }
   }
