@@ -1095,6 +1095,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebas
             valor: document.getElementById('valor-despesa').value,
             pagador: document.getElementById('pagador-despesa').value,
             itemOrcamento: document.getElementById('vinculo-despesa')?.value || '',
+            cotacaoLanc: dadosDespesasDB[document.getElementById('edit-id-despesa').value]?.cotacaoLanc || { bs: parseFloat(document.getElementById('cotacao-bs').value) || 0.85, usd: parseFloat(document.getElementById('cotacao-usd').value) || 5.5 },
             dividido: divisao
         };
         const editKey = document.getElementById('edit-id-despesa').value;
