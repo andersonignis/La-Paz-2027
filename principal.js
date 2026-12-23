@@ -998,7 +998,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebas
             });
 
             despesasArray.forEach(d => {
-                const valorConvertido = converterParaBRL(d.valor, d.moeda);
+                const valorConvertido = d.cotacaoLanc ? (d.moeda === 'Bs' ? (parseFloat(d.valor) || 0) * d.cotacaoLanc.bs : d.moeda === 'US$' ? (parseFloat(d.valor) || 0) * d.cotacaoLanc.usd : (parseFloat(d.valor) || 0)) : converterParaBRL(d.valor, d.moeda);
                 totalReais += valorConvertido;
                 
                 const partesD = d.data ? d.data.split('-').reverse().join('/') : 'Data não informada';
