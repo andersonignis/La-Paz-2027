@@ -113,7 +113,7 @@
     const participantes = Object.values(L('participantes') || {}).map(p => (p.nome || '').trim()).filter(Boolean);
 
     const conv = (d, id) => {
-      const c = cotacoes[id] || cambio;
+      const c = d.cotacaoLanc || cotacoes[id] || cambio;
       const n = parseFloat(d.valor) || 0;
       return d.moeda === 'Bs' ? n * c.bs : d.moeda === 'US$' ? n * c.usd : n;
     };
