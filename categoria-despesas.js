@@ -112,7 +112,7 @@
     const cab = ['Descrição', 'Data', 'Hora', 'Moeda Original', 'Valor Original', 'Valor em R$', 'Categoria', 'Quem Pagou', 'Dividido Com'];
     const linhas = Object.keys(despesas).map(id => {
       const d = despesas[id];
-      const c = cotacoes[id] || cambio;
+      const c = d.cotacaoLanc || cotacoes[id] || cambio;
       const n = parseFloat(d.valor) || 0;
       const brl = d.moeda === 'Bs' ? n * c.bs : d.moeda === 'US$' ? n * c.usd : n;
       const data = d.data ? d.data.split('-').reverse().join('/') : '';
