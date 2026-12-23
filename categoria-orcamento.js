@@ -151,7 +151,13 @@
       grupos[cat].previsto += previstoDe(it);
       Object.keys(despesas).forEach(id => {
         const d = despesas[id];
-        if (d.itemOrcamento === k) grupos[cat].gasto += paraBRL(d.valor, d.moeda);
+        if (d.itemOrcamento === k) {
+          const n = parseFloat(d.valor) || 0;
+          const c = d.cotacaoLanc || {};
+          if (d.moeda === 'Bs') grupos[cat].gasto += n * (c.bs || cotacoes().bs);
+          else if (d.moeda === 'US$') grupos[cat].gasto += n * (c.usd || cotacoes().usd);
+          else grupos[cat].gasto += n;
+        }
       });
     });
 
