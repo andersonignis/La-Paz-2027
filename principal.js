@@ -762,7 +762,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebas
 
     function atualizarSaldoDisponivel(totalGastoReal) {
         const textoOrcamento = document.getElementById('total-orcamento')?.innerText || "0.00";
-        const totalOrcado = parseFloat(textoOrcamento.replace(',', '.')) || totalReaisOrcamentoAtual || 0;
+        const totalOrcado = totalReaisOrcamentoAtual || 0;
         
         const saldo = totalOrcado - totalGastoReal;
         const cardSaldo = document.getElementById('card-saldo');
